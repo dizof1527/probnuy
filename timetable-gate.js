@@ -77,6 +77,7 @@
     concealPersonal();
     const teacher = document.getElementById('teacherWorkspace');
     if (teacher) teacher.hidden = true;
+    if(window.bgauSandbox||window.bgauStudentPreview)document.getElementById('appShell').hidden=true;
   }
 
   async function mountTeacherWorkspace() {
@@ -130,7 +131,8 @@
       if(!session){goToAccount();return}
       const {data:isActive}=await client.rpc('bgau_session_is_active');
       if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
-      if(await cloud.readRole(session.user.id)==='teacher'){
+      const userRole=await cloud.readRole(session.user.id);
+      if(userRole==='teacher'){
         activeUser=session.user.id;
         teacherMode=true;
         await mountTeacherWorkspace();
@@ -159,11 +161,44 @@
           window.bgauInitialGroup=key;
         }
       }
-      const layoutAccess=await client.rpc('bgau_has_schedule_layout_access');
+      const params=new URLSearchParams(location.search);
+      const preview=params.get('preview');
+      const [cards,layoutAccess]=await Promise.all([
+        client.rpc('bgau_member_cards',{ids:[session.user.id]}),
+        client.rpc('bgau_has_schedule_layout_access')
+      ]);
+      const curatorGroup=cards.data?.[0]?.curator_group;
+      if(curatorGroup && Object.hasOwn(data.schedule.groups,curatorGroup)){
+        window.bgauCuratorGroup=curatorGroup;
+        window.bgauInitialGroup=curatorGroup;
+      }
+      if(preview && preview!==data.schedule.personalGroup && userRole==='admin' && Object.hasOwn(data.schedule.groups,preview)){
+        if(data.schedule.personalGroup)delete data.schedule.groups[data.schedule.personalGroup];
+        window.bgauStudentPreview=true;
+        window.bgauInitialGroup=preview;
+        window.bgauPreviewSubgroup=[0,1,2].includes(Number(params.get('subgroup')))?Number(params.get('subgroup')):0;
+        const banner=document.getElementById('modeBanner');
+        banner.hidden=false;
+        banner.querySelector('strong').textContent='Предпросмотр глазами студента';
+      }
+      if(params.get('sandbox')==='1' && userRole==='admin' && !window.bgauStudentPreview){
+        const {data:owner}=await client.rpc('bgau_site_owner_access');
+        if(owner===true){
+          const key='BGAU_SANDBOX';
+          data.schedule.groups[key]=[];
+          data.schedule.labels[key]='Тестовая группа';
+          data.schedule.infos[key]={course:1,mode:'Очная'};
+          window.bgauSandbox=key;
+          window.bgauInitialGroup=key;
+          const banner=document.getElementById('modeBanner');
+          banner.hidden=false;
+          banner.querySelector('strong').textContent='Тестовая группа · только для владельца сайта';
+        }
+      }
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-12-04.1';
+        stylesheet.href='./private-layouts.css?v=2026-12-04.2';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);
@@ -210,7 +245,7 @@
     if(activeUser&&(event==='SIGNED_OUT'||(session&&session.user.id!==activeUser))){activeUser=null;concealWorkspace();goToAccount()}
   });
   window.addEventListener('pagehide',concealWorkspace);
-  window.addEventListener('pageshow',event=>{if(event.persisted&&(personalLoaded||teacherMode||window.bgauPrivateLayoutKey))location.reload()});
+  window.addEventListener('pageshow',event=>{if(event.persisted&&(personalLoaded||teacherMode||window.bgauPrivateLayoutKey||window.bgauSandbox||window.bgauStudentPreview))location.reload()});
   function refreshAvatar(){
     if(activeUser && !document.hidden) void showOwnAvatar(document.querySelector(teacherMode?'#teacherWorkspace .account-shortcut':'#accountShortcut'),activeUser);
   }

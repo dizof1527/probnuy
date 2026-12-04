@@ -362,6 +362,94 @@
   setInterval(()=>void checkAccountSession(),60000);
   document.addEventListener('visibilitychange',()=>void checkAccountSession());
 
+  const adminTools=el('adminTools'), analyticsPanel=el('visitAnalytics');
+  const analyticsDay=el('analyticsDay'), analyticsStart=el('analyticsStart'), analyticsEnd=el('analyticsEnd');
+  const intervalLabel=hour=>String(hour).padStart(2,'0')+':00';
+  const ufaDate=()=>new Intl.DateTimeFormat('sv-SE',{dateStyle:'short',timeZone:'Asia/Yekaterinburg'}).format();
+  for(let hour=0;hour<=24;hour++){
+    if(hour<24)analyticsStart.add(new Option(intervalLabel(hour),hour));
+    if(hour>0)analyticsEnd.add(new Option(intervalLabel(hour),hour));
+  }
+  analyticsStart.value='6';analyticsEnd.value='10';
+  function demoMode(enabled){
+    document.body.classList.toggle('admin-demo',enabled);
+    el('demoToggle').checked=enabled;el('demoNotice').hidden=!enabled;
+    if(enabled){++analyticsRevision;el('analyticsPeople').replaceChildren();el('curatorDirectory').open=false;}
+    try{sessionStorage.setItem('bgau_admin_demo',enabled?'1':'0')}catch{}
+  }
+  el('demoToggle').onchange=event=>demoMode(event.currentTarget.checked);
+  async function loadCuratorDirectory(){
+    const request=generation;
+    const {data,error}=await client.rpc('bgau_curator_directory');
+    if(request!==generation)return;
+    const select=el('curatorDirectoryGroup'), selected=select.value;
+    if(error){el('curatorDirectoryName').textContent='Не удалось загрузить список кураторов';return;}
+    select.replaceChildren(...data.map(g=>new Option(g.label,g.group_key)));
+    if(data.some(g=>g.group_key===selected))select.value=selected;
+    select.onchange=()=>{el('curatorDirectoryName').textContent=data.find(g=>g.group_key===select.value)?.curator_name||'Куратор не назначен'};
+    select.onchange();
+  }
+  el('curatorDirectory').addEventListener('toggle',event=>{if(event.target.open && role==='admin')void loadCuratorDirectory()});
+  el('previewSchedule').onsubmit=event=>{
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    const url=new URL('./',location.href);
+    url.searchParams.set('preview',String(form.get('group')));
+    url.searchParams.set('subgroup',String(form.get('subgroup')));
+    location.assign(url);
+  };
+
+  let analyticsRevision=0;
+  async function loadAnalytics(withPeople=false){
+    if(analyticsPanel.hidden || document.body.classList.contains('admin-demo') || !analyticsDay.value)return;
+    const request=generation, revision=++analyticsRevision;
+    const start=Number(analyticsStart.value),end=Number(analyticsEnd.value);
+    const people=el('analyticsPeople'),status=el('analyticsStatus');
+    people.replaceChildren();status.textContent='';
+    if(withPeople && end<=start){status.textContent='Выбери время окончания позже начала.';return;}
+    const {data,error}=await client.rpc('bgau_owner_visit_stats',{
+      day_value:analyticsDay.value,first_hour:withPeople?start:null,end_hour:withPeople?end:null
+    });
+    if(request!==generation || revision!==analyticsRevision || document.body.classList.contains('admin-demo'))return;
+    if(error){status.textContent='Не удалось загрузить статистику.';return;}
+    el('analyticsTotals').textContent='За день: '+data.users+' пользователей · '+data.visits+' посещений';
+    const peak=Math.max(1,...data.hours);
+    el('analyticsDial').replaceChildren(...data.hours.map((count,hour)=>{
+      const button=document.createElement('button');button.type='button';button.textContent=String(hour).padStart(2,'0');
+      button.title=intervalLabel(hour)+'–'+intervalLabel(hour+1)+' · '+count;
+      button.setAttribute('aria-label',button.title);
+      button.setAttribute('aria-pressed',String(withPeople && hour>=start && hour<end));
+      const angle=Math.PI*hour/12;
+      button.style.setProperty('--x',50+44*Math.sin(angle)+'%');
+      button.style.setProperty('--y',50-44*Math.cos(angle)+'%');
+      button.style.setProperty('--strength',Math.round(52*count/peak)+'%');
+      button.onclick=()=>{analyticsStart.value=hour;analyticsEnd.value=hour+1;void loadAnalytics(true)};
+      return button;
+    }));
+    if(withPeople){
+      status.textContent=intervalLabel(start)+'–'+intervalLabel(end)+' · '+data.people.length+' пользователей';
+      for(const row of data.people){
+        const item=document.createElement('li');
+        item.textContent=row.name+(row.email && row.email!==row.name?' · '+row.email:'');people.append(item);
+      }
+    }
+  }
+  analyticsDay.onchange=()=>void loadAnalytics();
+  el('analyticsRange').onsubmit=event=>{event.preventDefault();void loadAnalytics(true)};
+
+  async function showAdminTools(request){
+    adminTools.hidden=false;
+    try{demoMode(sessionStorage.getItem('bgau_admin_demo')==='1')}catch{}
+    const {data:owner}=await client.rpc('bgau_site_owner_access');
+    if(request!==generation)return;
+    el('sandboxLink').hidden=analyticsPanel.hidden=owner!==true;
+    if(owner===true){analyticsDay.value=analyticsDay.max=ufaDate();void loadAnalytics();}
+    try{
+      const data=await groups();
+      if(request===generation)el('previewSchedule').elements.group.replaceChildren(...data.map(g=>new Option(g.label,g.group_key)));
+    }catch{el('previewSchedule').querySelector('button').disabled=true}
+  }
+
   async function syncSession(event, session) {
     if (event === 'TOKEN_REFRESHED' && session?.user.id === actor?.id) return;
     if (event === 'SIGNED_IN' && session?.user.id === actor?.id && role) return;
@@ -374,6 +462,9 @@
     el('ownCard').replaceChildren();
     el('accounts').replaceChildren();
     el('paging').hidden = true;
+    adminTools.hidden=analyticsPanel.hidden=true;
+    el('analyticsPeople').replaceChildren();
+    document.body.classList.remove('admin-demo');
     el('adminPanel').hidden = true;
     el('profile').hidden = true;
     el('teacherPanel').hidden = true;
@@ -449,6 +540,7 @@
       });
       if(account.profile)void loadOwnAvatar(request);
       if (role === 'admin') {
+        void showAdminTools(request);
         el('adminPanel').hidden = false;
         historyPanel.hidden=false;
         offset = 0;
@@ -591,8 +683,8 @@
           select.setAttribute('aria-label','Группа куратора');select.add(new Option('Без статуса куратора',''));
           for(const g of catalog)select.add(new Option(g.label,g.group_key));select.value=account.curator_group||'';
           const confirm=document.createElement('button');confirm.type='button';confirm.textContent='Сохранить группу';
-          confirm.onclick=async()=>{confirm.disabled=true;const {error}=await client.rpc('bgau_set_curator',{target:account.user_id,group_id:select.value||null});
-            if(error){notify('roleChangeError',true);confirm.disabled=false;}else await loadAccounts();};
+          confirm.onclick=async()=>{if(select.value && !window.confirm('Назначить этому аккаунту группу? Права прежнего куратора будут сняты.'))return;confirm.disabled=true;const {error}=await client.rpc('bgau_set_curator',{target:account.user_id,group_id:select.value||null});
+            if(error){notify('roleChangeError',true);confirm.disabled=false;}else {await loadAccounts();if(el('curatorDirectory').open)void loadCuratorDirectory();}};
           assign.replaceWith(select,confirm);
         }catch{assign.disabled=false;notify('catalogError',true)}
       };actions.append(assign);

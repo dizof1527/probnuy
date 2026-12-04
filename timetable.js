@@ -87,7 +87,7 @@ const toMinutes=time=>+time.slice(0,2)*60+ +time.slice(3,5);
 const t=(key,vars={})=>String((I18N[state.lang]||I18N.ru)[key]??I18N.ru[key]??key).replace(/\{(\w+)\}/g,(_,id)=>vars[id]??'');
 const initialLanguage=read('bashgau_lang_v1');
 const initialGroup=window.bgauInitialGroup||read('bash_grp');
-const state={lang:I18N[initialLanguage]?initialLanguage:'ru',group:DATA.groups[initialGroup]?initialGroup:'AIP101',week:currentWeek(),day:Math.min(today(),6),subgroup:DATA.groups[initialGroup]&&initialGroup!==DATA.personalGroup?(+read('aip_sg')||0):0,groupLock:read('bash_glock'),subgroupLock:+read('bash_sg_lock')||0,theme:'graphite',query:'',groupQuery:'',education:'bachelor',mode:'Очная',course:1,openCard:-1,modal:'',languageChosen:!!I18N[initialLanguage]};
+const state={lang:I18N[initialLanguage]?initialLanguage:'ru',group:DATA.groups[initialGroup]?initialGroup:'AIP101',week:currentWeek(),day:Math.min(today(),6),subgroup:window.bgauPreviewSubgroup??(window.bgauCuratorGroup||window.bgauSandbox?0:DATA.groups[initialGroup]&&initialGroup!==DATA.personalGroup?(+read('aip_sg')||0):0),groupLock:read('bash_glock'),subgroupLock:+read('bash_sg_lock')||0,theme:'graphite',query:'',groupQuery:'',education:'bachelor',mode:'Очная',course:1,openCard:-1,modal:'',languageChosen:!!I18N[initialLanguage]};
 const inPersonalGroup=()=>state.group===DATA.personalGroup;
 const clockLabel=()=>t(inPersonalGroup()?'surgutTime':'ufaTime');
 for(const [lang,label] of Object.entries({
@@ -179,6 +179,11 @@ function renderWeekOverview(){
  $('weekOverviewPanel').innerHTML=`<h3>${esc(t('weekLoad'))}</h3><div class="week-stat"><strong>${total}</strong><span>${esc(t('classesUnit'))}</span></div><div class="week-chart">${counts.map((n,i)=>`<button class="${state.day===i+1?'on':''}" data-action="day" data-value="${i+1}" aria-label="${esc(I18N[state.lang].longDays[i]+', '+t('dayClasses',{n}))}" aria-pressed="${state.day===i+1}"><span class="bar-count">${n}</span><span class="bar" style="--bar:${Math.max(4,Math.round(n/max*64))}px" aria-hidden="true"></span><small>${esc(I18N[state.lang].shortDays[i])}</small></button>`).join('')}</div><p class="week-caption">${esc(t('weekCaption'))}</p>`;
 }
 function render(animate=false){
+ $('curatorHome').hidden=!window.bgauCuratorGroup||!!window.bgauStudentPreview;
+ if(!$('curatorHome').hidden)$('curatorHome').textContent='Моя группа · '+DATA.labels[window.bgauCuratorGroup];
+ $('sandboxAdd').hidden=$('sandboxReminder').hidden=state.group!==window.bgauSandbox;
+ $('scheduleSpecialActions').hidden=$('curatorHome').hidden&&$('sandboxAdd').hidden;
+ document.body.classList.toggle('student-preview',!!window.bgauStudentPreview);
  document.body.classList.toggle('personal-view',inPersonalGroup());
  document.body.classList.toggle('has-personal-timetable',Boolean(DATA.personalGroup));
  document.documentElement.lang=state.lang;themeApply();document.title=t('app');
@@ -435,9 +440,9 @@ function selectLanguage(code){if(!I18N[code])return;state.lang=code;state.langua
 function selectGroup(key){
  if(!DATA.groups[key])return;
  state.group=key;
- if(!inPersonalGroup()){save('bash_grp',key);rememberRecent(key)}
+ if(!inPersonalGroup() && !window.bgauStudentPreview && key!==window.bgauSandbox){save('bash_grp',key);rememberRecent(key)}
  state.subgroup=Object.hasOwn(state.subgroupPrefs,key)?validSubgroup(state.subgroupPrefs[key]):0;
- if(!inPersonalGroup())save('aip_sg',state.subgroup);
+ if(!inPersonalGroup() && !window.bgauStudentPreview && state.group!==window.bgauSandbox)save('aip_sg',state.subgroup);
  state.openCard=-1;state.groupQuery='';state.query='';$('lessonSearch').value='';
  if(state.modal)closeModal();render(true);
 }
@@ -472,14 +477,14 @@ function revealChoices(){
 function setDay(day){state.day=+day;state.openCard=-1;render(true)}
 function setWeek(week){state.week=Math.max(1,Math.min(MAX_WEEK,+week));state.openCard=-1;render(true)}
 function setSubgroup(subgroup){
- state.subgroup=validSubgroup(subgroup);if(!inPersonalGroup())save('aip_sg',state.subgroup);state.openCard=-1;
- if(subgroupSaved()){state.subgroupPrefs[state.group]=state.subgroup;jsonSave('bash_subgroup_prefs_v2',state.subgroupPrefs)}
+ state.subgroup=validSubgroup(subgroup);if(!inPersonalGroup() && !window.bgauStudentPreview && state.group!==window.bgauSandbox)save('aip_sg',state.subgroup);state.openCard=-1;
+ if(!window.bgauStudentPreview && state.group!==window.bgauSandbox && subgroupSaved()){state.subgroupPrefs[state.group]=state.subgroup;jsonSave('bash_subgroup_prefs_v2',state.subgroupPrefs)}
  render(true);
 }
 async function copyText(text){try{await navigator.clipboard.writeText(text)}catch{const el=document.createElement('textarea');el.value=text;document.body.append(el);el.select();document.execCommand('copy');el.remove()}toast(t('copied'))}
 function scheduleText(){const rows=matchingRows(),date=localeDate(dateOf(state.week,state.day));return `${t('app')} · ${DATA.labels[state.group]} · ${t('week',{n:state.week})} · ${date}\n`+(rows.length?rows.map(row=>`${t('pair',{n:row[1]})} ${row[9]}–${row[10]} · ${subject(row)}${row[7]?` · ${row[7]} ${t('sgShort')}`:''} · ${t('room')}: ${room(row[4])}`).join('\n'):t('noLessons'))}
 async function offlineSnapshot(){
- if(DATA.personalGroup)throw new Error('Personal timetable cannot be exported');
+ if(DATA.personalGroup||window.bgauSandbox||window.bgauStudentPreview)throw new Error('Personal timetable cannot be exported');
  const copy=document.documentElement.cloneNode(true);delete copy.dataset.privateLayout;copy.querySelector('body').classList.remove('modal-open','animations-paused');
  copy.querySelector('#accountShortcut')?.remove();
  copy.querySelector('.daily-traffic')?.remove();
@@ -526,6 +531,7 @@ window.addEventListener('online',refreshOfflineHint);window.addEventListener('of
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;renderInstallButton();if(state.modal==='offline')renderModal()});
 window.addEventListener('appinstalled',()=>{installPrompt=null;renderInstallButton();toast(t('installed'));if(state.modal==='offline')renderModal()});
 document.addEventListener('click',async event=>{const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action,value=target.dataset.value;
+ if((window.bgauStudentPreview || state.group===window.bgauSandbox) && ['notes','reportIssue','copyDiagnostic','copyLesson','copy','share','pinGroup','pinSubgroup','download','install'].includes(action))return;
  if(inPersonalGroup()&&['reportIssue','copy','copyLesson','copyDiagnostic','share','notes'].includes(action))return;
  switch(action){
  case 'menu':openModal('menu');break;case 'close':closeModal();break;case 'groups':{const info=groupInfo(state.group);state.education=info.education;state.mode=info.mode;state.course=info.course;state.groupQuery='';openModal('groups');break}
@@ -565,6 +571,9 @@ document.addEventListener('click',async event=>{const target=event.target.closes
   openModal('tomorrow');
   returnFocus=$('tomorrowButton');
   break;
+ case 'curatorHome':selectGroup(window.bgauCuratorGroup);break;
+ case 'sandboxAdd':window.bgauScheduleCloud?.addSandboxLesson();break;
+ case 'sandboxReminder':openModal('tomorrow');break;
  case 'tomorrow':openModal('tomorrow');break;
  case 'eveningReminder':await toggleEveningReminder();break;
  case 'notifications':await toggleNotifications();break;
@@ -599,7 +608,7 @@ document.addEventListener('input',event=>{if(event.target.id==='lessonSearch'){s
  else if(event.target.id==='teacherSearch'){state.teacherQuery=event.target.value;renderTeacherChoices()}
  else if(event.target.id==='reportDescription'||event.target.id==='reportCategory'){syncReportDraft()}
  else if(event.target.dataset.appearance){updateAppearance(event.target.dataset.appearance,event.target.type==='checkbox'?event.target.checked:event.target.value)}
- else if(event.target.id==='noteText'&&!inPersonalGroup()){const row=matchingRows()[+event.target.dataset.noteIndex];if(row){const value=event.target.value.trim();value?save(noteKey(row),value):del(noteKey(row))}}
+ else if(event.target.id==='noteText'&&!inPersonalGroup()&&!window.bgauStudentPreview&&state.group!==window.bgauSandbox){const row=matchingRows()[+event.target.dataset.noteIndex];if(row){const value=event.target.value.trim();value?save(noteKey(row),value):del(noteKey(row))}}
 });
 document.addEventListener('change',event=>{const el=event.target;if(el.id==='teacherWeekSelect'){updateTeacherSchedule(el.value,state.teacherDay,'#teacherWeekSelect');return}if(el.id==='reportCategory')syncReportDraft();if(el.dataset.appearanceHex){const value='#'+el.value.trim().replace(/^#/,'');if(/^#[0-9a-f]{6}$/i.test(value))updateAppearance(el.dataset.appearanceHex,value);else{syncAppearanceControls();toast(t('invalidColor'))}}if(el.dataset.appearance)updateAppearance(el.dataset.appearance,el.type==='checkbox'?el.checked:el.value)});
 $('modal').addEventListener('click',event=>{if(event.target===$('modal'))closeModal()});
@@ -646,7 +655,7 @@ for(const [lang,[tomorrow,eveningReminder,reminderScope,noClassesTomorrow]] of O
 for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Object.entries({"ru":["Новая функция","Включить вечернее напоминание","Открой расписание, чтобы посмотреть пары."],"en":["New feature","Turn on the evening reminder","Open the timetable to see your classes."],"es":["Nueva función","Activar el recordatorio","Abre el horario para ver las clases."],"fr":["Nouveauté","Activer le rappel du soir","Ouvrez l’emploi du temps pour voir les cours."],"pt":["Nova função","Ativar o lembrete","Abra o horário para ver as aulas."]})){
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
-const APP_RELEASE='2026-12-04.1';
+const APP_RELEASE='2026-12-04.2';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};
@@ -1047,6 +1056,7 @@ function groupPinned(key=state.group){return state.pinned.includes(key)}
 function subgroupSaved(){return Object.hasOwn(state.subgroupPrefs,state.group)}
 function persistPins(){jsonSave('bash_favorite_groups_v2',state.pinned);state.groupLock=state.pinned[0]||'';save('bash_glock',state.groupLock)}
 function toggleGroupPin(key=state.group){
+ if(window.bgauStudentPreview||key===window.bgauSandbox)return;
  if(!DATA.groups[key])return;
  const pinned=groupPinned(key);state.pinned=pinned?state.pinned.filter(item=>item!==key):[...state.pinned,key];persistPins();
  renderQuickGroups();renderGroupButton();
@@ -1104,6 +1114,7 @@ function renderSupport(){
 function renderAccessibility(){renderAppearanceSettings()}
 function rowFingerprint(row){return JSON.stringify(row.slice(0,11))}
 function inspectScheduleChanges(){
+ if(window.bgauStudentPreview||window.bgauSandbox)return [];
  const previous=jsonRead('bash_schedule_snapshot_v1',{}),changes=[];
  for(const [group,rows] of Object.entries(DATA.groups)){
   const current=rows.map(row=>[row[0],row[1],row[2],DATA.subjects[row[3]],row[4],DATA.teachers[row[5]],row[6],row[7],row[8],row[9],row[10]]);
@@ -1142,6 +1153,13 @@ function renderTomorrow(){
  const enabled=read('bash_evening_reminder')==='1' && window.Notification?.permission==='granted';
  $('modalTitle').textContent=t('tomorrow');
  const summary=rows.map(row=>'<article class="change-item"><strong>'+esc(tomorrowLesson(row))+'</strong></article>').join('');
+ if(window.bgauStudentPreview||state.group===window.bgauSandbox){
+  const count=new Set(rows.map(row=>row[1]+':'+row[9])).size;
+  $('modalBody').innerHTML='<p class="muted">'+esc(localeDate(date))+'</p>'+
+   (state.group===window.bgauSandbox?'<p><strong>Предпросмотр уведомления</strong><br>'+esc(reminderBody(count))+'</p>':'')+
+   (summary||'<p>'+esc(t('noClassesTomorrow'))+'</p>');
+  return;
+ }
  $('modalBody').innerHTML='<button class="menu-item" data-action="eveningReminder" aria-pressed="'+enabled+'"><span>'+
   esc(t(enabled?'eveningReminder':'enableEveningReminder'))+'<small>'+esc(t(enabled?'notificationsOn':'notificationsOff'))+
   '</small></span>'+uiIcon('bells')+'</button><p class="muted">'+esc(t('reminderScope'))+'</p>'+
@@ -1166,9 +1184,15 @@ async function toggleEveningReminder(){
   $('modalBody').querySelector('[data-action="eveningReminder"]').focus({preventScroll:true});
  }
 }
+function reminderBody(count){
+ const forms={one:'пара',few:'пары',many:'пар',other:'пар'};
+ const summary=!count?t('noClassesTomorrow'):state.lang==='ru'?
+  'Завтра '+count+' '+forms[new Intl.PluralRules('ru').select(count)]:t('lessonsCount',{n:count});
+ return summary+'. '+t('openTomorrowClasses');
+}
 let reminderPending=false;
 async function deliverEveningReminder(clock){
- if(clock.hour<19 || reminderPending || read('bash_evening_reminder')!=='1' ||
+ if(window.bgauStudentPreview || window.bgauSandbox || clock.hour<19 || reminderPending || read('bash_evening_reminder')!=='1' ||
     window.Notification?.permission!=='granted' || !('serviceWorker' in navigator))return;
  const group=state.group;
  const {date,rows}=tomorrowSchedule(clock);
@@ -1179,10 +1203,7 @@ async function deliverEveningReminder(clock){
   const registration=await navigator.serviceWorker.getRegistration();
   if(!registration?.active || state.group!==group || read('bash_evening_reminder')!=='1' || read('bash_evening_sent')===dayKey)return;
   const count=new Set(rows.map(row=>row[1]+':'+row[9])).size;
-  const forms={one:'пара',few:'пары',many:'пар',other:'пар'};
-  const summary=!count?t('noClassesTomorrow'):state.lang==='ru'?
-   'Завтра '+count+' '+forms[new Intl.PluralRules('ru').select(count)]:t('lessonsCount',{n:count});
-  const body=summary+'. '+t('openTomorrowClasses');
+  const body=reminderBody(count);
   await registration.showNotification(t('tomorrow'),{
    body,icon:'./icon-192.png',tag:'bashgau-tomorrow-'+dayKey,data:{tomorrow:true}
   });

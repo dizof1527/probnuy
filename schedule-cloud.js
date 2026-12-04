@@ -102,14 +102,14 @@
         if (data.length < size) break;
       }
       lastSync = Date.now();
-      save(cacheKey, JSON.stringify(collected));
+      save(cacheKey, JSON.stringify(collected.filter(edit=>edit.group_key!==window.bgauSandbox)));
       applyEdits(collected);
     } catch { /* Keep the most recent available public timetable. */ }
   }
 
   let curatorGroup=null;
   function mayEdit(group){
-    return group!==DATA.personalGroup && (canEdit || (!!group && group===curatorGroup));
+    return !window.bgauStudentPreview && group!==DATA.personalGroup && (canEdit || (!!group && group===curatorGroup));
   }
   async function updateRole(session) {
     const request = ++roleCounter;
@@ -136,6 +136,13 @@
     openModal('editLesson');
   }
 
+  function addSandboxLesson(){
+    if(!window.bgauSandbox || state.group!==window.bgauSandbox || !mayEdit(state.group))return;
+    editor={row:[state.day,1,0,0,'',0,'',0,[state.week],'08:30','09:50'],
+      sourceKey:'teacher-added:'+crypto.randomUUID(),group:state.group,week:state.week};
+    openModal('editLesson');
+  }
+
   function options(labels, selected) {
     return labels.map(([value, label]) => `<option value="${esc(value)}" ${value === selected ? 'selected' : ''}>${esc(label)}</option>`).join('');
   }
@@ -144,7 +151,7 @@
     if (!editor || !mayEdit(editor.group)) return;
     const { row, sourceKey, group, week } = editor;
     const currentEdit = edits.has(identity({ group_key: group, source_key: sourceKey, week }));
-    $('modalTitle').textContent = 'Редактирование пары';
+    $('modalTitle').textContent = group===window.bgauSandbox && !currentEdit?'Добавление пробной пары':'Редактирование пары';
     $('modalBody').innerHTML = `
       <p class="muted">${esc(DATA.labels[group])} · ${esc(t('week',{n:week}))}</p>
       <form id="cloudEditForm" class="cloud-edit">
@@ -162,7 +169,7 @@
         <p id="cloudEditStatus" role="status" aria-live="polite"></p>
         <div class="row">
           <button class="primary" type="submit">Сохранить на эту неделю</button>
-          ${currentEdit?'<button class="pill" id="undoCloudEdit" type="button">'+(isAddition(sourceKey)?'Удалить добавленную пару':'Вернуть исходную пару')+'</button>':''}
+          ${currentEdit?'<button class="pill" id="undoCloudEdit" type="button">'+(isAddition(sourceKey)?(group===window.bgauSandbox?'Отменить пробную пару':'Удалить добавленную пару'):'Вернуть исходную пару')+'</button>':''}
         </div>
       </form>`;
     $('cloudEditForm').addEventListener('submit', event => { event.preventDefault(); void submitEdit(event.currentTarget); });
@@ -197,7 +204,7 @@
       if (undo) next.delete(identity(key));
       else next.set(identity(key), data[0]);
       const values = [...next.values()];
-      save(cacheKey, JSON.stringify(values));
+      save(cacheKey, JSON.stringify(values.filter(edit=>edit.group_key!==window.bgauSandbox)));
       if (state.modal === 'editLesson') closeModal();
       if (state.group === group && state.week === week) {
         state.day = undo ? (sources.get(group).get(sourceKey)?.[0] ?? editor.row[0]) : payload.day;
@@ -217,7 +224,7 @@
     }
   }
 
-  window.bgauScheduleCloud = { isAdmin: () => mayEdit(state.group), openEditor, renderEditor };
+  window.bgauScheduleCloud = { isAdmin: () => mayEdit(state.group), openEditor, renderEditor, addSandboxLesson };
   client.auth.onAuthStateChange((_event, session) => {
     setTimeout(() => void updateRole(session), 0);
   });
