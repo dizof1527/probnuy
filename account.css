@@ -375,3 +375,22 @@ body.admin-demo :is(#adminPanel,#profile,#profileSettings,#devicePanel,#historyP
 .analytics-dial button[aria-pressed=true]{border:2px solid currentColor}
 .analytics-dial button:focus-visible{z-index:1}
 #analyticsPeople{overflow-wrap:anywhere}
+
+.owner-beta #accountContent{color-scheme:light;--surface:#fffaf0;--ink:#122c22;--muted:#4e5e52;--border:#dcd4bf;--field:#fffdf6;--accent:#126047;--on-accent:#fff;--tint:#eee5cf;color:var(--ink)}
+.owner-beta :is(#adminTools,#visitAnalytics){padding:clamp(16px,4vw,32px);border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 12px 25px #14271c10}
+.owner-beta #adminTools h2,.owner-beta #visitAnalytics h2{font-size:clamp(23px,4vw,34px);line-height:1.15}
+.owner-beta #ownerBetaControl{margin:14px 0}
+.owner-beta #previewSchedule{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--field)}
+.owner-beta #sandboxLink a{display:inline-block;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--field);font-weight:650}
+.owner-beta.admin-demo #adminTools{background:#123d2e;--ink:#fff9eb;--surface:#1a4937;--field:#fcf5e8;--muted:#f6ead4;color:var(--ink);border-color:#315c48}
+.owner-beta.admin-demo #previewSchedule{color:#122c22;--muted:#485747}
+.owner-beta #demoNotice{padding:13px 15px;border-radius:12px;background:#edcd7d;color:#232a1c}
+.owner-beta #analyticsTotals{padding:14px 16px;background:var(--tint);border-radius:12px;font-weight:650;color:var(--ink)}
+.analytics-clock{position:relative}
+.owner-beta .analytics-dial{background:none;width:min(100%,360px);margin:26px auto}
+.owner-beta .analytics-dial::before{content:'';position:absolute;inset:12%;border-radius:50%;background:var(--hour-sectors);mask:radial-gradient(circle,transparent 55%,#000 56%);pointer-events:none}
+.owner-beta .analytics-dial button{background:var(--surface);border-color:transparent;color:var(--ink);width:clamp(20px,6.1vw,30px);height:clamp(22px,6.1vw,30px);font-size:clamp(.65rem,2.4vw,.78rem)}
+.owner-beta .analytics-dial button[aria-pressed=true]{color:#fff;background:#7d5411;border-color:#fffaf0}
+.owner-beta .analytics-center{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:3px;pointer-events:none;color:var(--ink)}
+.owner-beta .analytics-center strong{font-size:clamp(.85rem,3vw,1.15rem)}
+.owner-beta .analytics-center span{font-size:clamp(.67rem,2.5vw,.88rem)}

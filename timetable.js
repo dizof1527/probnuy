@@ -485,7 +485,7 @@ async function copyText(text){try{await navigator.clipboard.writeText(text)}catc
 function scheduleText(){const rows=matchingRows(),date=localeDate(dateOf(state.week,state.day));return `${t('app')} · ${DATA.labels[state.group]} · ${t('week',{n:state.week})} · ${date}\n`+(rows.length?rows.map(row=>`${t('pair',{n:row[1]})} ${row[9]}–${row[10]} · ${subject(row)}${row[7]?` · ${row[7]} ${t('sgShort')}`:''} · ${t('room')}: ${room(row[4])}`).join('\n'):t('noLessons'))}
 async function offlineSnapshot(){
  if(DATA.personalGroup||window.bgauSandbox||window.bgauStudentPreview)throw new Error('Personal timetable cannot be exported');
- const copy=document.documentElement.cloneNode(true);delete copy.dataset.privateLayout;copy.querySelector('body').classList.remove('modal-open','animations-paused');
+ const copy=document.documentElement.cloneNode(true);delete copy.dataset.privateLayout;copy.querySelector('body').classList.remove('modal-open','animations-paused','owner-beta');
  copy.querySelector('#accountShortcut')?.remove();
  copy.querySelector('.daily-traffic')?.remove();
  copy.querySelectorAll('script[data-online-feature]').forEach(script=>script.remove());
@@ -655,7 +655,7 @@ for(const [lang,[tomorrow,eveningReminder,reminderScope,noClassesTomorrow]] of O
 for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Object.entries({"ru":["Новая функция","Включить вечернее напоминание","Открой расписание, чтобы посмотреть пары."],"en":["New feature","Turn on the evening reminder","Open the timetable to see your classes."],"es":["Nueva función","Activar el recordatorio","Abre el horario para ver las clases."],"fr":["Nouveauté","Activer le rappel du soir","Ouvrez l’emploi du temps pour voir les cours."],"pt":["Nova função","Ativar o lembrete","Abra o horário para ver as aulas."]})){
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
-const APP_RELEASE='2026-12-04.2';
+const APP_RELEASE='2026-12-04.3';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};

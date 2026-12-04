@@ -48,5 +48,8 @@
     setInterval(refresh,60000);
   }
 
-  window.bgauCloud = { client, readRole, showDailyTraffic };
+  const ownerBetaEnabled=userId=>{
+    try{return localStorage.getItem('bgau_owner_beta:'+userId)!=='0'}catch{return true}
+  };
+  window.bgauCloud = { client, readRole, showDailyTraffic, ownerBetaEnabled };
 })();

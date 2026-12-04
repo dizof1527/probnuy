@@ -377,6 +377,17 @@
     if(enabled){++analyticsRevision;el('analyticsPeople').replaceChildren();el('curatorDirectory').open=false;}
     try{sessionStorage.setItem('bgau_admin_demo',enabled?'1':'0')}catch{}
   }
+  function applyOwnerBeta(enabled){
+    document.body.classList.toggle('owner-beta',enabled);
+    el('ownerBetaToggle').checked=enabled;
+    el('analyticsCenter').hidden=!enabled;
+  }
+  el('ownerBetaToggle').onchange=event=>{
+    if(el('ownerBetaControl').hidden || !actor)return;
+    const enabled=event.currentTarget.checked;
+    try{localStorage.setItem('bgau_owner_beta:'+actor.id,enabled?'1':'0')}catch{}
+    applyOwnerBeta(enabled);
+  };
   el('demoToggle').onchange=event=>demoMode(event.currentTarget.checked);
   async function loadCuratorDirectory(){
     const request=generation;
@@ -414,6 +425,15 @@
     if(error){status.textContent='Не удалось загрузить статистику.';return;}
     el('analyticsTotals').textContent='За день: '+data.users+' пользователей · '+data.visits+' посещений';
     const peak=Math.max(1,...data.hours);
+    el('analyticsCenterPeriod').textContent=withPeople?intervalLabel(start)+'–'+intervalLabel(end):'За день';
+    el('analyticsCenterCount').textContent=(withPeople?data.people.length:data.users)+' · уникальные';
+    const sectors=data.hours.flatMap((count,hour)=>{
+      const selected=withPeople && hour>=start && hour<end;
+      const intensity=count?28+Math.round(70*count/peak):8;
+      const tone='color-mix(in srgb, '+(selected?'#956713':'#176a51')+' '+intensity+'%, var(--surface))';
+      return [tone+' '+(hour*15)+'deg '+(hour*15+13.6)+'deg','transparent '+(hour*15+13.6)+'deg '+((hour+1)*15)+'deg'];
+    });
+    el('analyticsDial').style.setProperty('--hour-sectors','conic-gradient('+sectors.join(', ')+')');
     el('analyticsDial').replaceChildren(...data.hours.map((count,hour)=>{
       const button=document.createElement('button');button.type='button';button.textContent=String(hour).padStart(2,'0');
       button.title=intervalLabel(hour)+'–'+intervalLabel(hour+1)+' · '+count;
@@ -443,6 +463,8 @@
     const {data:owner}=await client.rpc('bgau_site_owner_access');
     if(request!==generation)return;
     el('sandboxLink').hidden=analyticsPanel.hidden=owner!==true;
+    el('ownerBetaControl').hidden=owner!==true;
+    applyOwnerBeta(owner===true && cloud.ownerBetaEnabled(actor.id));
     if(owner===true){analyticsDay.value=analyticsDay.max=ufaDate();void loadAnalytics();}
     try{
       const data=await groups();
@@ -463,6 +485,8 @@
     el('accounts').replaceChildren();
     el('paging').hidden = true;
     adminTools.hidden=analyticsPanel.hidden=true;
+    el('ownerBetaControl').hidden=true;
+    applyOwnerBeta(false);
     el('analyticsPeople').replaceChildren();
     document.body.classList.remove('admin-demo');
     el('adminPanel').hidden = true;
