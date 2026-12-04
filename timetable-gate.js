@@ -124,21 +124,34 @@
     } catch { /* The profile icon is available while the photo loads. */ }
   }
 
+  const coffee=document.getElementById('coffeeMascot');
+  const coffeeOwnerKey='bgau_coffee_owner';
+  let coffeeShownAt=0;
+  function showCoffee(){
+    if(!coffee.hidden)return;
+    let motion=true;
+    try{motion=JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion!==false}catch{}
+    coffee.dataset.motion=motion?'on':'off';
+    coffee.hidden=false;
+    coffeeShownAt=performance.now();
+  }
+
   async function bootstrap() {
     try {
       const {data:{session},error:sessionError}=await client.auth.getSession();
       if(sessionError)throw sessionError;
       if(!session){goToAccount();return}
+      try{if(localStorage.getItem(coffeeOwnerKey)===session.user.id)showCoffee()}catch{}
       const {data:isActive}=await client.rpc('bgau_session_is_active');
       if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
       const userRole=await cloud.readRole(session.user.id);
       const owner=userRole==='admin' && (await client.rpc('bgau_site_owner_access')).data===true;
       if(owner){
-        const mascot=document.getElementById('coffeeMascot');
-        let motion=true;
-        try{motion=JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion!==false}catch{}
-        mascot.dataset.motion=motion?'on':'off';
-        mascot.hidden=false;
+        try{localStorage.setItem(coffeeOwnerKey,session.user.id)}catch{}
+        showCoffee();
+      }else{
+        coffee.hidden=true;
+        try{if(localStorage.getItem(coffeeOwnerKey)===session.user.id)localStorage.removeItem(coffeeOwnerKey)}catch{}
       }
       if(userRole==='teacher'){
         activeUser=session.user.id;
@@ -204,7 +217,7 @@
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-12-04.9';
+        stylesheet.href='./private-layouts.css?v=2026-12-04.10';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);
@@ -217,6 +230,11 @@
       window.bgauTimetablePayload=data.schedule;
       await loadScript('./timetable.js');
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
+      if(owner && coffee.dataset.motion==='on' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const remaining=1050-(performance.now()-coffeeShownAt);
+        if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining));
+      }
+      if(activeUser!==session.user.id)return;
       document.getElementById('timetableGate').hidden=true;
       document.getElementById('appShell').hidden=false;
       document.getElementById('footer').hidden=false;
@@ -249,6 +267,7 @@
   }
 
   client.auth.onAuthStateChange((event,session)=>{
+    if(event==='SIGNED_OUT'){coffee.hidden=true;try{localStorage.removeItem(coffeeOwnerKey)}catch{}}
     if(activeUser&&(event==='SIGNED_OUT'||(session&&session.user.id!==activeUser))){activeUser=null;concealWorkspace();goToAccount()}
   });
   window.addEventListener('pagehide',concealWorkspace);
