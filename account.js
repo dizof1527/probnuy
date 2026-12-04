@@ -374,37 +374,9 @@
   function demoMode(enabled){
     document.body.classList.toggle('admin-demo',enabled);
     el('demoToggle').checked=enabled;el('demoNotice').hidden=!enabled;
-    syncBetaDemo();
     if(enabled){++analyticsRevision;el('analyticsPeople').replaceChildren();el('curatorDirectory').open=false;}
     try{sessionStorage.setItem('bgau_admin_demo',enabled?'1':'0')}catch{}
   }
-  function applyOwnerBeta(enabled){
-    document.body.classList.toggle('owner-beta',enabled);
-    el('ownerBetaToggle').checked=enabled;
-    el('analyticsCenter').hidden=!enabled;
-    syncBetaDemo();
-  }
-  function syncBetaDemo(){
-    const active=document.body.matches('.owner-beta.admin-demo');
-    el('betaDemoActions').hidden=!active;
-    el('previewSchedule').hidden=active;
-  }
-  el('betaExitDemo').onclick=()=>{
-    demoMode(false);
-    el('demoToggle').focus();
-  };
-  el('betaShowPreview').onclick=event=>{
-    event.preventDefault();
-    const form=el('previewSchedule');
-    form.hidden=!form.hidden;
-    if(!form.hidden)form.querySelector('select').focus();
-  }
-  el('ownerBetaToggle').onchange=event=>{
-    if(el('ownerBetaControl').hidden || !actor)return;
-    const enabled=event.currentTarget.checked;
-    try{localStorage.setItem('bgau_owner_beta:'+actor.id,enabled?'1':'0')}catch{}
-    applyOwnerBeta(enabled);
-  };
   el('demoToggle').onchange=event=>demoMode(event.currentTarget.checked);
   async function loadCuratorDirectory(){
     const request=generation;
@@ -483,8 +455,6 @@
     const {data:owner}=await client.rpc('bgau_site_owner_access');
     if(request!==generation)return;
     el('sandboxLink').hidden=analyticsPanel.hidden=owner!==true;
-    el('ownerBetaControl').hidden=owner!==true;
-    applyOwnerBeta(owner===true && cloud.ownerBetaEnabled(actor.id));
     if(owner===true){analyticsDay.value=analyticsDay.max=ufaDate();void loadAnalytics();}
     try{
       const data=await groups();
@@ -505,8 +475,6 @@
     el('accounts').replaceChildren();
     el('paging').hidden = true;
     adminTools.hidden=analyticsPanel.hidden=true;
-    el('ownerBetaControl').hidden=true;
-    applyOwnerBeta(false);
     el('analyticsPeople').replaceChildren();
     document.body.classList.remove('admin-demo');
     el('adminPanel').hidden = true;

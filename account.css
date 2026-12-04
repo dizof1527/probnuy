@@ -376,39 +376,20 @@ body.admin-demo :is(#adminPanel,#profile,#profileSettings,#devicePanel,#historyP
 .analytics-dial button:focus-visible{z-index:1}
 #analyticsPeople{overflow-wrap:anywhere}
 
-.owner-beta #accountContent{color-scheme:light;--surface:#fffaf0;--ink:#122c22;--muted:#4e5e52;--border:#dcd4bf;--field:#fffdf6;--accent:#126047;--on-accent:#fff;--tint:#eee5cf;color:var(--ink)}
-.owner-beta :is(#adminTools,#visitAnalytics){padding:clamp(16px,4vw,32px);border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 12px 25px #14271c10}
-.owner-beta #adminTools h2,.owner-beta #visitAnalytics h2{font-size:clamp(23px,4vw,34px);line-height:1.15}
-.owner-beta #ownerBetaControl{margin:14px 0}
-.owner-beta #previewSchedule{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--field)}
-.owner-beta #sandboxLink a{display:inline-block;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:var(--field);font-weight:650}
-.owner-beta.admin-demo #adminTools{background:#123d2e;--ink:#fff9eb;--surface:#1a4937;--field:#fcf5e8;--muted:#f6ead4;color:var(--ink);border-color:#315c48}
-.owner-beta.admin-demo #previewSchedule{color:#122c22;--muted:#485747}
-.owner-beta #demoNotice{padding:13px 15px;border-radius:12px;background:#edcd7d;color:#232a1c}
-.owner-beta #analyticsTotals{padding:14px 16px;background:var(--tint);border-radius:12px;font-weight:650;color:var(--ink)}
+#visitAnalytics{padding:clamp(16px,4vw,32px);border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 12px 25px #14271c10}
+#visitAnalytics h2{font-size:clamp(23px,4vw,34px);line-height:1.15}
 .analytics-clock{position:relative}
-.owner-beta .analytics-dial{background:none;width:min(100%,360px);margin:26px auto}
-.owner-beta .analytics-dial::before{content:'';position:absolute;inset:12%;border-radius:50%;background:var(--hour-sectors);mask:radial-gradient(circle,transparent 55%,#000 56%);pointer-events:none}
-.owner-beta .analytics-dial button{background:var(--surface);border-color:transparent;color:var(--ink);width:clamp(20px,6.1vw,30px);height:clamp(22px,6.1vw,30px);font-size:clamp(.65rem,2.4vw,.78rem)}
-.owner-beta .analytics-dial button[aria-pressed=true]{color:#fff;background:#7d5411;border-color:#fffaf0}
-.owner-beta .analytics-center{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:3px;pointer-events:none;color:var(--ink)}
-.owner-beta .analytics-center strong{font-size:clamp(.85rem,3vw,1.15rem)}
-.owner-beta .analytics-center span{font-size:clamp(.67rem,2.5vw,.88rem)}
+#visitAnalytics .analytics-dial{background:none;width:min(100%,360px);margin:26px auto}
+#visitAnalytics .analytics-dial::before{content:'';position:absolute;inset:12%;border-radius:50%;background:var(--hour-sectors);mask:radial-gradient(circle,transparent 55%,#000 56%);pointer-events:none}
+#visitAnalytics .analytics-dial button{background:var(--surface);border-color:transparent;color:var(--ink);width:clamp(20px,6.1vw,30px);height:clamp(22px,6.1vw,30px);font-size:clamp(.65rem,2.4vw,.78rem)}
+#visitAnalytics .analytics-dial button[aria-pressed=true]{color:#fff;background:#7d5411;border-color:#fffaf0}
+#visitAnalytics .analytics-center{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:3px;pointer-events:none;color:var(--ink)}
+#visitAnalytics .analytics-center strong{font-size:clamp(.85rem,3vw,1.15rem)}
+#visitAnalytics .analytics-center span{font-size:clamp(.67rem,2.5vw,.88rem)}
 
-.owner-beta #visitAnalytics{max-width:660px;margin-inline:auto;background:#faf6ec}
-.owner-beta #analyticsTotals{font-size:clamp(16px,3vw,22px)}
-.owner-beta .analytics-dial{width:min(100%,390px);margin:24px auto}
-.owner-beta .analytics-dial::before{inset:10%;mask:radial-gradient(circle,transparent 58%,#000 59%)}
-.owner-beta .analytics-dial button{background:transparent;font-weight:650}
-.owner-beta .analytics-dial .clock-quarter{color:#103b2c;font-weight:800}
-.owner-beta .analytics-center strong{font-size:clamp(17px,4vw,25px)}
-.owner-beta.admin-demo #accountContent{max-width:650px;margin:auto}
-.owner-beta.admin-demo #accountContent>section:not(#adminTools){display:none}
-.owner-beta.admin-demo #adminTools{min-height:min(600px,75vh);display:flex;flex-direction:column;gap:14px;padding:clamp(16px,5vw,36px);background:#103b2c}
-.owner-beta.admin-demo :is(#ownerBetaControl,.demo-setting){display:none}
-.owner-beta.admin-demo #demoNotice{margin:0;font-size:1rem}
-.owner-beta.admin-demo #demoNotice strong{font-size:clamp(16px,4vw,23px)}
-.beta-demo-actions{display:grid;gap:14px}
-.beta-demo-actions a{display:flex;justify-content:space-between;align-items:center;padding:17px 18px;border-radius:12px;background:#fff8e9;color:#122c22;font-weight:720;text-decoration:none}
-.beta-demo-actions button{margin-top:5px;padding:13px;border:2px solid #edcd7d;color:#fff8e9;background:transparent;font-weight:720}
-.owner-beta.admin-demo #previewSchedule{margin:0}
+#visitAnalytics #visitAnalytics{max-width:660px;margin-inline:auto;background:#faf6ec}
+#visitAnalytics .analytics-dial{width:min(100%,390px);margin:24px auto}
+#visitAnalytics .analytics-dial::before{inset:10%;mask:radial-gradient(circle,transparent 58%,#000 59%)}
+#visitAnalytics .analytics-dial button{background:transparent;font-weight:650}
+#visitAnalytics .analytics-dial .clock-quarter{color:#103b2c;font-weight:800}
+#visitAnalytics .analytics-center strong{font-size:clamp(17px,4vw,25px)}

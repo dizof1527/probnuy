@@ -12,11 +12,11 @@
         document.documentElement.dataset.motion = 'off';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./account.css?v=2026-12-04.4">
+  <link rel="stylesheet" href="./account.css?v=2026-12-04.5">
   <script defer src="./vendor/supabase-2.119.2.js"></script>
   <script defer src="./supabase-client.js"></script>
-  <script defer src="./account-language.js?v=2026-12-04.4"></script>
-  <script defer src="./account.js?v=2026-12-04.4"></script>
+  <script defer src="./account-language.js?v=2026-12-04.5"></script>
+  <script defer src="./account.js?v=2026-12-04.5"></script>
 </head>
 <body>
   <header class="site-header">
@@ -124,14 +124,8 @@
       </details>
       <section id="adminTools" hidden>
         <h2>Инструменты администратора</h2>
-        <label id="ownerBetaControl" hidden><input id="ownerBetaToggle" type="checkbox"> Новый интерфейс · бета</label>
         <label class="demo-setting"><input id="demoToggle" type="checkbox"> Режим демонстрации</label>
         <p id="demoNotice" role="status" hidden><strong>Режим демонстрации включён</strong><br>Данные аккаунтов и журнал скрыты на этой странице.</p>
-        <div class="beta-demo-actions" id="betaDemoActions" hidden>
-          <a href="#previewSchedule" id="betaShowPreview">Предпросмотр расписания <span aria-hidden="true">›</span></a>
-          <a href="./?sandbox=1">Тестовая группа <span aria-hidden="true">›</span></a>
-          <button type="button" id="betaExitDemo">Выключить режим</button>
-        </div>
         <form id="previewSchedule">
           <h3>Предпросмотр глазами студента</h3>
           <label>Группа<select name="group" required></select></label>
