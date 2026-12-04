@@ -374,7 +374,7 @@
   function demoMode(enabled){
     document.body.classList.toggle('admin-demo',enabled);
     el('demoToggle').checked=enabled;el('demoNotice').hidden=!enabled;
-    if(enabled){++analyticsRevision;el('analyticsPeople').replaceChildren();el('curatorDirectory').open=false;}
+    if(enabled){clearRanking();++analyticsRevision;el('analyticsPeople').replaceChildren();el('curatorDirectory').open=false;}
     try{sessionStorage.setItem('bgau_admin_demo',enabled?'1':'0')}catch{}
   }
   el('demoToggle').onchange=event=>demoMode(event.currentTarget.checked);
@@ -398,6 +398,37 @@
     url.searchParams.set('subgroup',String(form.get('subgroup')));
     location.assign(url);
   };
+
+  let rankingOffset=0, rankingRequest=0;
+  function clearRanking(){
+    ++rankingRequest;
+    rankingOffset=0;
+    el('visitRanking').open=false;
+    el('rankingRows').replaceChildren();
+    el('rankingMore').hidden=true;
+  }
+  async function loadRanking(){
+    if(analyticsPanel.hidden || document.body.classList.contains('admin-demo'))return;
+    const request=++rankingRequest, more=el('rankingMore'), status=el('rankingStatus');
+    more.disabled=true;
+    status.textContent='Загружаем…';
+    const {data,error}=await client.rpc('bgau_owner_visit_ranking',{page_offset:rankingOffset});
+    if(request!==rankingRequest)return;
+    more.disabled=false;
+    if(error){status.textContent='Не удалось загрузить рейтинг. Попробуй ещё раз.';more.hidden=false;return;}
+    status.textContent=!data.length&&!rankingOffset?'Пока нет посещений.':'';
+    for(const entry of data.slice(0,25)){
+      const row=document.createElement('li');
+      row.textContent=entry.display_name+' · '+new Intl.NumberFormat('ru').format(entry.visits);
+      el('rankingRows').append(row);
+    }
+    rankingOffset+=Math.min(data.length,25);
+    more.hidden=data.length<=25;
+  }
+  el('visitRanking').addEventListener('toggle',event=>{
+    if(event.currentTarget.open && !rankingOffset)void loadRanking();
+  });
+  el('rankingMore').onclick=()=>void loadRanking();
 
   let analyticsRevision=0;
   async function loadAnalytics(withPeople=false){
@@ -475,6 +506,7 @@
     el('accounts').replaceChildren();
     el('paging').hidden = true;
     adminTools.hidden=analyticsPanel.hidden=true;
+    clearRanking();
     el('analyticsPeople').replaceChildren();
     document.body.classList.remove('admin-demo');
     el('adminPanel').hidden = true;

@@ -393,3 +393,6 @@ body.admin-demo :is(#adminPanel,#profile,#profileSettings,#devicePanel,#historyP
 #visitAnalytics .analytics-dial button{background:transparent;font-weight:650}
 #visitAnalytics .analytics-dial .clock-quarter{color:#103b2c;font-weight:800}
 #visitAnalytics .analytics-center strong{font-size:clamp(17px,4vw,25px)}
+
+#rankingRows{padding-inline-start:1.75rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#rankingRows li{padding-block:7px;border-bottom:1px solid var(--border)}
