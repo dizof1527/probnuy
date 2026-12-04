@@ -125,35 +125,21 @@
   }
 
   const coffee=document.getElementById('coffeeMascot');
-  const coffeeOwnerKey='bgau_coffee_owner';
-  let coffeeShownAt=0;
-  function showCoffee(){
-    if(!coffee.hidden)return;
-    let motion=true;
-    try{motion=JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion!==false}catch{}
-    coffee.dataset.motion=motion?'on':'off';
-    coffee.hidden=false;
-    coffeeShownAt=performance.now();
-  }
+  const coffeeShownAt=performance.now();
+  try{
+    if(JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion===false)coffee.dataset.motion='off';
+  }catch{}
 
   async function bootstrap() {
     try {
       const {data:{session},error:sessionError}=await client.auth.getSession();
       if(sessionError)throw sessionError;
       if(!session){goToAccount();return}
-      try{if(localStorage.getItem(coffeeOwnerKey)===session.user.id)showCoffee()}catch{}
       const {data:isActive}=await client.rpc('bgau_session_is_active');
       if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
       const userRole=await cloud.readRole(session.user.id);
       const owner=userRole==='admin' && (await client.rpc('bgau_site_owner_access')).data===true;
       window.bgauCoffeePreview=owner;
-      if(owner){
-        try{localStorage.setItem(coffeeOwnerKey,session.user.id)}catch{}
-        showCoffee();
-      }else{
-        coffee.hidden=true;
-        try{if(localStorage.getItem(coffeeOwnerKey)===session.user.id)localStorage.removeItem(coffeeOwnerKey)}catch{}
-      }
       if(userRole==='teacher'){
         activeUser=session.user.id;
         teacherMode=true;
@@ -218,7 +204,7 @@
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-12-04.11';
+        stylesheet.href='./private-layouts.css?v=2026-12-04.12';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);
@@ -231,7 +217,7 @@
       window.bgauTimetablePayload=data.schedule;
       await loadScript('./timetable.js');
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
-      if(owner && coffee.dataset.motion==='on' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(coffee.dataset.motion==='on' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
         const remaining=1050-(performance.now()-coffeeShownAt);
         if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining));
       }
@@ -268,7 +254,7 @@
   }
 
   client.auth.onAuthStateChange((event,session)=>{
-    if(event==='SIGNED_OUT'){coffee.hidden=true;try{localStorage.removeItem(coffeeOwnerKey)}catch{}}
+    if(event==='SIGNED_OUT')coffee.hidden=true;
     if(activeUser&&(event==='SIGNED_OUT'||(session&&session.user.id!==activeUser))){activeUser=null;concealWorkspace();goToAccount()}
   });
   window.addEventListener('pagehide',concealWorkspace);
