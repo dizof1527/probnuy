@@ -374,7 +374,7 @@
   function demoMode(enabled){
     document.body.classList.toggle('admin-demo',enabled);
     el('demoToggle').checked=enabled;el('demoNotice').hidden=!enabled;
-    if(enabled){clearRanking();++analyticsRevision;el('analyticsPeople').replaceChildren();el('curatorDirectory').open=false;}
+    if(enabled){++analyticsRevision;el('analyticsPeople').replaceChildren();el('curatorDirectory').open=false;}
     try{sessionStorage.setItem('bgau_admin_demo',enabled?'1':'0')}catch{}
   }
   el('demoToggle').onchange=event=>demoMode(event.currentTarget.checked);
@@ -398,37 +398,6 @@
     url.searchParams.set('subgroup',String(form.get('subgroup')));
     location.assign(url);
   };
-
-  let rankingOffset=0, rankingRequest=0;
-  function clearRanking(){
-    ++rankingRequest;
-    rankingOffset=0;
-    el('visitRanking').open=false;
-    el('rankingRows').replaceChildren();
-    el('rankingMore').hidden=true;
-  }
-  async function loadRanking(){
-    if(el('visitRanking').hidden || document.body.classList.contains('admin-demo'))return;
-    const request=++rankingRequest, more=el('rankingMore'), status=el('rankingStatus');
-    more.disabled=true;
-    status.textContent='Загружаем…';
-    const {data,error}=await client.rpc('bgau_owner_visit_ranking',{page_offset:rankingOffset});
-    if(request!==rankingRequest)return;
-    more.disabled=false;
-    if(error){status.textContent='Не удалось загрузить рейтинг. Попробуй ещё раз.';more.hidden=false;return;}
-    status.textContent=!data.length&&!rankingOffset?'Пока нет посещений.':'';
-    for(const entry of data.slice(0,25)){
-      const row=document.createElement('li');
-      row.textContent=entry.display_name+' · '+new Intl.NumberFormat('ru').format(entry.visits);
-      el('rankingRows').append(row);
-    }
-    rankingOffset+=Math.min(data.length,25);
-    more.hidden=data.length<=25;
-  }
-  el('visitRanking').addEventListener('toggle',event=>{
-    if(event.currentTarget.open && !rankingOffset)void loadRanking();
-  });
-  el('rankingMore').onclick=()=>void loadRanking();
 
   let analyticsRevision=0;
   async function loadAnalytics(withPeople=false){
@@ -485,7 +454,7 @@
     try{demoMode(sessionStorage.getItem('bgau_admin_demo')==='1')}catch{}
     const {data:owner}=await client.rpc('bgau_site_owner_access');
     if(request!==generation)return;
-    el('sandboxLink').hidden=el('visitRanking').hidden=analyticsPanel.hidden=owner!==true;
+    el('sandboxLink').hidden=el('memberSortField').hidden=analyticsPanel.hidden=owner!==true;
     if(owner===true){analyticsDay.value=analyticsDay.max=ufaDate();void loadAnalytics();}
     try{
       const data=await groups();
@@ -506,8 +475,9 @@
     el('accounts').replaceChildren();
     el('paging').hidden = true;
     adminTools.hidden=analyticsPanel.hidden=true;
-    clearRanking();
-    el('visitRanking').hidden=true;
+
+    el('memberSortField').hidden=true;
+    el('memberSort').value='';
     el('analyticsPeople').replaceChildren();
     document.body.classList.remove('admin-demo');
     el('adminPanel').hidden = true;
@@ -623,7 +593,11 @@
     list.replaceChildren();
     message.textContent = t('adminLoading');
     try {
-      const { data, error } = await client.rpc('bgau_list_members', { p_search: search, p_offset: offset });
+      const sort=el('memberSortField').hidden?'':el('memberSort').value;
+      const params={p_search:search,p_offset:offset};
+      const {data,error}=sort
+        ? await client.rpc('bgau_members_by_visits',{...params,p_ascending:sort==='asc'})
+        : await client.rpc('bgau_list_members',params);
       if (error) throw error;
       if (actorVersion !== generation || request !== listing) return;
       const page=data.slice(0,pageSize);
@@ -658,6 +632,11 @@
     front.append(photo);
     if(name.textContent)front.append(name);
     front.append(label,course,presence);
+    if(!own && !el('memberSortField').hidden && el('memberSort').value){
+      const visits=document.createElement('small');
+      visits.textContent='Посещений за всё время · '+account.total_visits;front.append(visits);
+      button.classList.add('sorted-member');
+    }
     for(const [key,value] of [['registrationNumber',account.member_no],['individualNumber',account.account_no]]){
       const caption=document.createElement('small');caption.textContent=t(key);
       const number=document.createElement('strong');
@@ -1112,6 +1091,7 @@
   });
   el('uploadAvatar').addEventListener('click', () => void saveAvatar(false));
   el('removeAvatar').addEventListener('click', () => void saveAvatar(true));
+  el('memberSort').onchange=()=>{offset=0;void loadAccounts()};
   el('accountSearch').addEventListener('submit', event => {
     event.preventDefault();
     search = el('searchEmail').value.trim();
