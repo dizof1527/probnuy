@@ -132,6 +132,14 @@
       const {data:isActive}=await client.rpc('bgau_session_is_active');
       if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
       const userRole=await cloud.readRole(session.user.id);
+      const owner=userRole==='admin' && (await client.rpc('bgau_site_owner_access')).data===true;
+      if(owner){
+        const mascot=document.getElementById('coffeeMascot');
+        let motion=true;
+        try{motion=JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion!==false}catch{}
+        mascot.dataset.motion=motion?'on':'off';
+        mascot.hidden=false;
+      }
       if(userRole==='teacher'){
         activeUser=session.user.id;
         teacherMode=true;
@@ -181,10 +189,8 @@
         banner.hidden=false;
         banner.querySelector('strong').textContent='Предпросмотр глазами студента';
       }
-      const owner=params.get('sandbox')==='1' && userRole==='admin' && !window.bgauStudentPreview &&
-        (await client.rpc('bgau_site_owner_access')).data===true;
       if(activeUser!==session.user.id)return;
-      if(params.get('sandbox')==='1' && owner){
+      if(params.get('sandbox')==='1' && owner && !window.bgauStudentPreview){
         const key='BGAU_SANDBOX';
         data.schedule.groups[key]=[];
         data.schedule.labels[key]='Тестовая группа';
@@ -198,7 +204,7 @@
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-12-04.8';
+        stylesheet.href='./private-layouts.css?v=2026-12-04.9';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);
@@ -216,6 +222,7 @@
       document.getElementById('footer').hidden=false;
       await loadScript('./schedule-cloud.js');
     } catch {
+      document.getElementById('coffeeMascot').hidden=true;
       status.textContent='Не удалось проверить доступ к расписанию. Проверьте интернет и обновите страницу.';
     }
   }
