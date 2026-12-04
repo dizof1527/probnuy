@@ -182,7 +182,8 @@ function render(animate=false){
  $('curatorHome').hidden=!window.bgauCuratorGroup||!!window.bgauStudentPreview;
  if(!$('curatorHome').hidden)$('curatorHome').textContent='Моя группа · '+DATA.labels[window.bgauCuratorGroup];
  $('sandboxAdd').hidden=$('sandboxReminder').hidden=state.group!==window.bgauSandbox;
- $('scheduleSpecialActions').hidden=$('curatorHome').hidden&&$('sandboxAdd').hidden;
+ $('coffeePreview').hidden=!window.bgauCoffeePreview || !!window.bgauStudentPreview;
+ $('scheduleSpecialActions').hidden=$('curatorHome').hidden&&$('sandboxAdd').hidden&&$('coffeePreview').hidden;
  document.body.classList.toggle('student-preview',!!window.bgauStudentPreview);
  document.body.classList.toggle('personal-view',inPersonalGroup());
  document.body.classList.toggle('has-personal-timetable',Boolean(DATA.personalGroup));
@@ -264,6 +265,23 @@ function closeModal(){
  $('modal').classList.add('is-closing');modalCloseTimer=setTimeout(finish,240);
 }
 function renderModal(){if(!state.modal)return;const body=$('modalBody'),title=$('modalTitle');$('modal').classList.toggle('teacher-schedule-modal',state.modal==='teacherSchedule');$('modal').classList.toggle('appearance-modal',['themes','accessibility'].includes(state.modal));$('appearanceEditorFooter')?.remove();
+ if(state.modal==='coffee'){
+  title.textContent='Кофе';
+  const mascot=$('coffeeMascot').cloneNode(true);
+  mascot.removeAttribute('id');mascot.hidden=false;delete mascot.dataset.motion;
+  const play=document.createElement('button');play.type='button';play.className='primary';play.textContent='Проиграть глоток';
+  play.onclick=()=>{
+   const sip=mascot.querySelector('.coffee-sip');
+   sip.getAnimations().forEach(animation=>animation.cancel());
+   const resting={transform:'none'};
+   const drinking={transform:'translate3d(57px,-6px,23px) rotate(24deg)'};
+   sip.animate([{...resting,offset:0},{...drinking,offset:.34},{...drinking,offset:.58},resting],
+    {duration:1550,easing:'ease-in-out'});
+  };
+  body.replaceChildren(mascot,play);
+  if(!reducedMotion())play.onclick();
+  return;
+ }
  if(state.modal==='tomorrow'){renderTomorrow();return}
  if(state.modal==='editLesson'){window.bgauScheduleCloud?.renderEditor();return}
  if(state.modal==='teacherSchedule'){renderTeacherSchedule();return}
@@ -573,6 +591,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
   break;
  case 'curatorHome':selectGroup(window.bgauCuratorGroup);break;
  case 'sandboxAdd':window.bgauScheduleCloud?.addSandboxLesson();break;
+ case 'coffeePreview':if(window.bgauCoffeePreview&&!window.bgauStudentPreview)openModal('coffee');break;
  case 'sandboxReminder':openModal('tomorrow');break;
  case 'tomorrow':openModal('tomorrow');break;
  case 'eveningReminder':await toggleEveningReminder();break;
@@ -655,7 +674,7 @@ for(const [lang,[tomorrow,eveningReminder,reminderScope,noClassesTomorrow]] of O
 for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Object.entries({"ru":["Новая функция","Включить вечернее напоминание","Открой расписание, чтобы посмотреть пары."],"en":["New feature","Turn on the evening reminder","Open the timetable to see your classes."],"es":["Nueva función","Activar el recordatorio","Abre el horario para ver las clases."],"fr":["Nouveauté","Activer le rappel du soir","Ouvrez l’emploi du temps pour voir les cours."],"pt":["Nova função","Ativar o lembrete","Abra o horário para ver as aulas."]})){
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
-const APP_RELEASE='2026-12-04.10';
+const APP_RELEASE='2026-12-04.11';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};

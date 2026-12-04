@@ -146,6 +146,7 @@
       if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
       const userRole=await cloud.readRole(session.user.id);
       const owner=userRole==='admin' && (await client.rpc('bgau_site_owner_access')).data===true;
+      window.bgauCoffeePreview=owner;
       if(owner){
         try{localStorage.setItem(coffeeOwnerKey,session.user.id)}catch{}
         showCoffee();
@@ -217,7 +218,7 @@
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-12-04.10';
+        stylesheet.href='./private-layouts.css?v=2026-12-04.11';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);
