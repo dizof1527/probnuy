@@ -12,11 +12,11 @@
         document.documentElement.dataset.motion = 'off';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./account.css?v=2026-12-04.6">
+  <link rel="stylesheet" href="./account.css?v=2026-12-04.7">
   <script defer src="./vendor/supabase-2.119.2.js"></script>
   <script defer src="./supabase-client.js"></script>
-  <script defer src="./account-language.js?v=2026-12-04.6"></script>
-  <script defer src="./account.js?v=2026-12-04.6"></script>
+  <script defer src="./account-language.js?v=2026-12-04.7"></script>
+  <script defer src="./account.js?v=2026-12-04.7"></script>
 </head>
 <body>
   <header class="site-header">
@@ -125,6 +125,13 @@
       <section id="adminTools" hidden>
         <h2>Инструменты администратора</h2>
         <label class="demo-setting"><input id="demoToggle" type="checkbox"> Режим демонстрации</label>
+        <details id="visitRanking" class="account-details" hidden>
+          <summary>Самые активные пользователи</summary>
+          <p>Посещения за всё время</p>
+          <p id="rankingStatus" role="status"></p>
+          <ol id="rankingRows"></ol>
+          <button type="button" id="rankingMore" hidden>Показать ещё</button>
+        </details>
         <p id="demoNotice" role="status" hidden><strong>Режим демонстрации включён</strong><br>Данные аккаунтов и журнал скрыты на этой странице.</p>
         <form id="previewSchedule">
           <h3>Предпросмотр глазами студента</h3>
@@ -157,13 +164,6 @@
         </form>
         <p id="analyticsStatus" role="status"></p>
         <ul id="analyticsPeople"></ul>
-        <details id="visitRanking" class="account-details">
-          <summary>Самые активные пользователи</summary>
-          <p>Посещения за всё время</p>
-          <p id="rankingStatus" role="status"></p>
-          <ol id="rankingRows"></ol>
-          <button type="button" id="rankingMore" hidden>Показать ещё</button>
-        </details>
       </section>
       <section id="adminPanel" hidden>
         <h2 data-i18n="adminPanel">Управление пользователями</h2>

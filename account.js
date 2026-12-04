@@ -408,7 +408,7 @@
     el('rankingMore').hidden=true;
   }
   async function loadRanking(){
-    if(analyticsPanel.hidden || document.body.classList.contains('admin-demo'))return;
+    if(el('visitRanking').hidden || document.body.classList.contains('admin-demo'))return;
     const request=++rankingRequest, more=el('rankingMore'), status=el('rankingStatus');
     more.disabled=true;
     status.textContent='Загружаем…';
@@ -485,7 +485,7 @@
     try{demoMode(sessionStorage.getItem('bgau_admin_demo')==='1')}catch{}
     const {data:owner}=await client.rpc('bgau_site_owner_access');
     if(request!==generation)return;
-    el('sandboxLink').hidden=analyticsPanel.hidden=owner!==true;
+    el('sandboxLink').hidden=el('visitRanking').hidden=analyticsPanel.hidden=owner!==true;
     if(owner===true){analyticsDay.value=analyticsDay.max=ufaDate();void loadAnalytics();}
     try{
       const data=await groups();
@@ -507,6 +507,7 @@
     el('paging').hidden = true;
     adminTools.hidden=analyticsPanel.hidden=true;
     clearRanking();
+    el('visitRanking').hidden=true;
     el('analyticsPeople').replaceChildren();
     document.body.classList.remove('admin-demo');
     el('adminPanel').hidden = true;
