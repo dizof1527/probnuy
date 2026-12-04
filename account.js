@@ -246,6 +246,122 @@
     el('ownNickname').textContent = t('yourNickname', { nick: account.nickname });
   }
 
+  const devicePanel = el('devicePanel'), historyPanel = el('historyPanel');
+  const dateLabel = value => new Intl.DateTimeFormat(document.documentElement.lang, {
+    dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Yekaterinburg'
+  }).format(new Date(value));
+
+  function deviceLabel(agent='') {
+    const ua = agent || '';
+    const browser = /Edg/i.test(ua)?'Edge':/Firefox|FxiOS/i.test(ua)?'Firefox':
+      /Chrome|CriOS/i.test(ua)?'Chrome':/Safari/i.test(ua)?'Safari':'';
+    const platform = /iPhone/i.test(ua)?'iPhone':/iPad/i.test(ua)?'iPad':
+      /Android/i.test(ua)?'Android':/Windows/i.test(ua)?'Windows':/Macintosh/i.test(ua)?'macOS':
+      /Linux/i.test(ua)?'Linux':'';
+    return [browser,platform].filter(Boolean).join(' · ') || t('unknownDevice');
+  }
+
+  function detailRow(title, note) {
+    const row=document.createElement('article');
+    const heading=document.createElement('strong');
+    const description=document.createElement('p');
+    heading.textContent=title;
+    description.textContent=note;
+    row.append(heading,description);
+    return row;
+  }
+
+  async function loadDevices(){
+    const request=generation, list=el('devices'), status=el('devicesStatus');
+    status.textContent=t('loadingDetails');
+    const {data,error}=await client.rpc('bgau_account_sessions');
+    if(request!==generation)return;
+    status.textContent=error?t('loadDetailsError'):data.length?'':t('noDevices');
+    if(error)return;
+    list.replaceChildren(...data.map(session=>{
+      const row=detailRow(deviceLabel(session.device),
+        t('deviceStarted',{date:dateLabel(session.opened_at)})+
+        (session.last_refresh?' · '+t('deviceRefreshed',{date:dateLabel(session.last_refresh)}):''));
+      if(session.current_device){
+        const badge=document.createElement('small');badge.textContent=t('currentDevice');row.append(badge);
+      }else{
+        const end=document.createElement('button');
+        end.type='button';end.textContent=t('endDevice');
+        end.onclick=async()=>{
+          if(!confirm(t('confirmEndDevice')))return;
+          end.disabled=true;
+          const {data:ended,error}=await client.rpc('bgau_end_other_session',{target:session.id});
+          if(request!==generation)return;
+          if(error || !ended){status.textContent=t('actionError');end.disabled=false;return;}
+          await loadDevices();
+        };
+        row.append(end);
+      }
+      return row;
+    }));
+  }
+
+  function describeLesson(lesson) {
+    if(!lesson || lesson.cancelled)return t('noLesson');
+    const date=new Date(Date.UTC(2026,0,4+Number(lesson.day)));
+    const day=new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'short',timeZone:'UTC'}).format(date);
+    return [day,t('historySlot',{n:lesson.slot??'—'}),lesson.starts_at+'–'+lesson.ends_at,
+      lesson.subject,lesson.room,lesson.subgroup?t('subgroupOption',{n:lesson.subgroup}):'',
+      lesson.kind==null?'':t(lesson.kind===1?'historyLecture':'historyPractice')].filter(Boolean).join(' · ');
+  }
+
+  async function loadHistory(beforeId=null){
+    const request=generation, list=el('scheduleHistory'), status=el('historyStatus'), more=el('historyMore');
+    more.hidden=true;
+    status.textContent=t('loadingDetails');
+    const {data,error}=await client.rpc('bgau_schedule_history',{before_id:beforeId});
+    if(request!==generation)return;
+    status.textContent=error?t('loadDetailsError'):!data.length&&!beforeId?t('noHistory'):'';
+    if(error)return;
+    if(!beforeId)list.replaceChildren();
+    for(const entry of data){
+      const row=detailRow(entry.group_label+' · '+t('historyWeek',{n:entry.week}),
+        dateLabel(entry.changed_at)+' · '+(entry.editor||t('unknownEditor')));
+      const changes=document.createElement('dl');
+      for(const [key,lesson] of [['historyBefore',entry.before_lesson],['historyAfter',entry.after_lesson]]){
+        const label=document.createElement('dt'), value=document.createElement('dd');
+        label.textContent=t(key);value.textContent=describeLesson(lesson);changes.append(label,value);
+      }
+      row.append(changes);
+      if(entry.restored_from){
+        const marker=document.createElement('small');marker.textContent=t('restoredEdit');row.append(marker);
+      }
+      if(entry.can_restore){
+        const restore=document.createElement('button');
+        restore.type='button';restore.textContent=t('restoreEdit');
+        restore.onclick=async()=>{
+          if(!confirm(t('confirmRestoreEdit')))return;
+          restore.disabled=true;
+          const {error}=await client.rpc('bgau_restore_schedule_edit',{entry_id:entry.id});
+          if(request!==generation)return;
+          await loadHistory();
+          status.textContent=error?t(error.code==='40001'?'newerEdit':'actionError'):t('restoredEdit');
+        };
+        row.append(restore);
+      }
+      list.append(row);
+    }
+    more.hidden=data.length<25;
+    if(!more.hidden)more.onclick=()=>void loadHistory(data.at(-1).id);
+  }
+
+  devicePanel.addEventListener('toggle',()=>{if(devicePanel.open && actor)void loadDevices()});
+  historyPanel.addEventListener('toggle',()=>{if(historyPanel.open && actor)void loadHistory()});
+
+  async function checkAccountSession(){
+    if(!actor || document.hidden || !navigator.onLine)return;
+    const request=generation;
+    const {data}=await client.rpc('bgau_session_is_active');
+    if(request===generation && data===false)await client.auth.signOut({scope:'local'});
+  }
+  setInterval(()=>void checkAccountSession(),60000);
+  document.addEventListener('visibilitychange',()=>void checkAccountSession());
+
   async function syncSession(event, session) {
     if (event === 'TOKEN_REFRESHED' && session?.user.id === actor?.id) return;
     if (event === 'SIGNED_IN' && session?.user.id === actor?.id && role) return;
@@ -253,6 +369,8 @@
     actor = session?.user || null;
     role = '';
     signedInProfile = null;
+    for(const panel of [devicePanel,historyPanel]){panel.open=false;panel.hidden=true;}
+    el('devices').replaceChildren();el('scheduleHistory').replaceChildren();
     el('ownCard').replaceChildren();
     el('accounts').replaceChildren();
     el('paging').hidden = true;
@@ -277,6 +395,10 @@
       return;
     }
 
+    const {data:sessionActive}=await client.rpc('bgau_session_is_active');
+    if(request!==generation)return;
+    if(sessionActive===false){await client.auth.signOut({scope:'local'});return;}
+    devicePanel.hidden=false;
     el('authPanel').hidden = true;
     el('profile').hidden = false;
     el('profileRole').textContent = t('roleChecking');
@@ -295,7 +417,10 @@
           if(request!==generation)return;
           const group=catalog.find(g=>g.group_key===p.group_key);
           el('ownCard').replaceChildren(memberCard({...data[0],...p,group_label:group?.label,course:group?.course,has_avatar:!!account.profile},true));
-          if(data[0].curator_group && role==='student')el('profileRole').textContent='Куратор';
+          if(data[0].curator_group && role==='student' && !account.banned){
+            el('profileRole').textContent='Куратор';
+            historyPanel.hidden=false;
+          }
         });
       });
       if(account.banned){notify('banNotice',true);return}
@@ -325,6 +450,7 @@
       if(account.profile)void loadOwnAvatar(request);
       if (role === 'admin') {
         el('adminPanel').hidden = false;
+        historyPanel.hidden=false;
         offset = 0;
         await loadAccounts();
       }

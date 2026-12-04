@@ -128,6 +128,8 @@
       const {data:{session},error:sessionError}=await client.auth.getSession();
       if(sessionError)throw sessionError;
       if(!session){goToAccount();return}
+      const {data:isActive}=await client.rpc('bgau_session_is_active');
+      if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
       if(await cloud.readRole(session.user.id)==='teacher'){
         activeUser=session.user.id;
         teacherMode=true;
@@ -161,7 +163,7 @@
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-11-25.5';
+        stylesheet.href='./private-layouts.css?v=2026-12-04.1';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);
@@ -186,6 +188,8 @@
   async function checkAccess() {
     if(!activeUser||document.hidden||!navigator.onLine)return;
     try {
+      const {data:isActive}=await client.rpc('bgau_session_is_active');
+      if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
       const role=await cloud.readRole(activeUser);
       if(teacherMode!==(role==='teacher')){
         concealWorkspace();location.reload();return;

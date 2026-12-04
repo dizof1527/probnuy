@@ -12,11 +12,11 @@
         document.documentElement.dataset.motion = 'off';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./account.css?v=2026-11-25.5">
+  <link rel="stylesheet" href="./account.css?v=2026-12-04.1">
   <script defer src="./vendor/supabase-2.119.2.js"></script>
   <script defer src="./supabase-client.js"></script>
-  <script defer src="./account-language.js?v=2026-11-25.5"></script>
-  <script defer src="./account.js?v=2026-11-25.5"></script>
+  <script defer src="./account-language.js?v=2026-12-04.1"></script>
+  <script defer src="./account.js?v=2026-12-04.1"></script>
 </head>
 <body>
   <header class="site-header">
@@ -113,6 +113,15 @@
           </form>
         </div>
       </section>
+      <details class="account-details" id="devicePanel" hidden>
+        <summary data-i18n="deviceTitle">Активные устройства</summary>
+        <p id="devicesStatus" role="status"></p><div id="devices" class="detail-list"></div>
+      </details>
+      <details class="account-details" id="historyPanel" hidden>
+        <summary data-i18n="historyTitle">Журнал правок расписания</summary>
+        <p id="historyStatus" role="status"></p><div id="scheduleHistory" class="detail-list"></div>
+        <button id="historyMore" type="button" data-i18n="historyMore" hidden>Показать ещё</button>
+      </details>
       <section id="adminPanel" hidden>
         <h2 data-i18n="adminPanel">Управление пользователями</h2>
         <p><a href="./" data-i18n="editSchedule">Редактировать пару в расписании</a> · <span data-i18n="editHint">Откройте нужную пару и нажмите «Редактировать пару».</span></p>
