@@ -394,3 +394,21 @@ body.admin-demo :is(#adminPanel,#profile,#profileSettings,#devicePanel,#historyP
 .owner-beta .analytics-center{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:3px;pointer-events:none;color:var(--ink)}
 .owner-beta .analytics-center strong{font-size:clamp(.85rem,3vw,1.15rem)}
 .owner-beta .analytics-center span{font-size:clamp(.67rem,2.5vw,.88rem)}
+
+.owner-beta #visitAnalytics{max-width:660px;margin-inline:auto;background:#faf6ec}
+.owner-beta #analyticsTotals{font-size:clamp(16px,3vw,22px)}
+.owner-beta .analytics-dial{width:min(100%,390px);margin:24px auto}
+.owner-beta .analytics-dial::before{inset:10%;mask:radial-gradient(circle,transparent 58%,#000 59%)}
+.owner-beta .analytics-dial button{background:transparent;font-weight:650}
+.owner-beta .analytics-dial .clock-quarter{color:#103b2c;font-weight:800}
+.owner-beta .analytics-center strong{font-size:clamp(17px,4vw,25px)}
+.owner-beta.admin-demo #accountContent{max-width:650px;margin:auto}
+.owner-beta.admin-demo #accountContent>section:not(#adminTools){display:none}
+.owner-beta.admin-demo #adminTools{min-height:min(600px,75vh);display:flex;flex-direction:column;gap:14px;padding:clamp(16px,5vw,36px);background:#103b2c}
+.owner-beta.admin-demo :is(#ownerBetaControl,.demo-setting){display:none}
+.owner-beta.admin-demo #demoNotice{margin:0;font-size:1rem}
+.owner-beta.admin-demo #demoNotice strong{font-size:clamp(16px,4vw,23px)}
+.beta-demo-actions{display:grid;gap:14px}
+.beta-demo-actions a{display:flex;justify-content:space-between;align-items:center;padding:17px 18px;border-radius:12px;background:#fff8e9;color:#122c22;font-weight:720;text-decoration:none}
+.beta-demo-actions button{margin-top:5px;padding:13px;border:2px solid #edcd7d;color:#fff8e9;background:transparent;font-weight:720}
+.owner-beta.admin-demo #previewSchedule{margin:0}

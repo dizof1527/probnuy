@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1f">
-<meta name="app-version" content="2026-12-04.3">
+<meta name="app-version" content="2026-12-04.4">
 <meta name="schedule-version" content="2026-11-24">
 <meta name="description" content="Расписание БашГАУ: все группы, подгруппы, актуальные недели и офлайн-доступ.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -800,6 +800,32 @@ body.owner-beta{background:#f7f3e9;color:#122c22;color-scheme:light}
 .owner-beta #groupButton .group-copy small{color:#f2e9cf}
 .owner-beta :is(.current-panel,.week-panel){background:#fffaf0;border-color:#d9d0b9}
 .owner-beta #backgroundEffects{visibility:hidden}
+
+.beta-masthead{display:none}.owner-beta .beta-masthead{display:flex;align-items:center;gap:10px;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #d9d0b9;font-size:1.25rem}.owner-beta #appShell{grid-template-columns:74px minmax(0,1fr);max-width:1160px;margin-inline:auto}
+.owner-beta .sidebar{width:74px;padding:12px 8px;align-items:center}
+.owner-beta .sidebar :is(.brand-wordmark,.nav-label,.sidebar-note,.nav-item span){display:none}
+.owner-beta .sidebar .nav-item{width:48px;min-height:44px;justify-content:center;padding:8px}
+.owner-beta .sidebar .nav-item.active::after{display:none}
+.owner-beta .workspace{padding:clamp(14px,3vw,34px)}
+.owner-beta .dashboard{display:block}
+.owner-beta .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:24px}
+.owner-beta .schedule-toolbar .toolbar-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.owner-beta #groupButton{width:100%;padding:12px 15px;border-radius:12px}
+.owner-beta #dayNav{gap:7px}
+.owner-beta #dayNav button{background:#eee5d0;border-color:transparent;border-radius:10px}
+.owner-beta #dayNav button.on{background:#126047;color:#fff}
+.owner-beta #dayNav button.on small{color:#fff}
+.owner-beta #cards{gap:14px}
+.owner-beta .card-button{grid-template-columns:88px minmax(0,1fr) auto;min-height:88px}
+.owner-beta .time-block{border:0}
+@media(max-width:760px){
+ .owner-beta #appShell{display:block}
+ .owner-beta .sidebar{display:none}
+ .owner-beta .card-button{grid-template-columns:1fr auto}
+}
+@media(max-width:450px){
+ .owner-beta .schedule-toolbar .toolbar-top{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -812,6 +838,7 @@ body.owner-beta{background:#f7f3e9;color:#122c22;color-scheme:light}
     <div class="sidebar-bottom"><p class="nav-label" data-i18n="preferences"></p><div class="side-nav" id="utilityNav"></div><p class="sidebar-note"><span data-i18n="campusCity"></span><span data-i18n="semesterLabel"></span></p></div>
   </aside>
   <main class="workspace">
+    <div class="beta-masthead"><img src="./icon-192.png" alt="" width="34" height="34"><strong>БашГАУ</strong></div>
     <header class="header"><div><div class="eyebrow" id="eyebrow"></div><h1 id="appTitle"></h1></div><div class="header-actions"><a class="icon account-shortcut" id="accountShortcut" href="./account.html" aria-label="Аккаунт" title="Аккаунт"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></a><button class="icon support-shortcut" data-action="support" id="supportButton" aria-label="Поддержка"></button><button class="icon" data-action="search" id="searchButton" aria-label="Search"></button><button class="icon" data-action="menu" id="menuButton" aria-label="Menu"></button></div></header>
     <div class="utility-actions" id="modeBanner" hidden><strong></strong><a href="./">Выйти из режима</a></div>
     <p class="daily-traffic" aria-live="off"><strong data-i18n="trafficToday">Сегодня на сайте</strong> <span><span data-i18n="trafficUsers">Пользователей</span> · <b data-users>…</b></span> <span><span data-i18n="trafficVisits">Посещений</span> · <b data-visits>…</b></span></p>

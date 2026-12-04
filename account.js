@@ -374,6 +374,7 @@
   function demoMode(enabled){
     document.body.classList.toggle('admin-demo',enabled);
     el('demoToggle').checked=enabled;el('demoNotice').hidden=!enabled;
+    syncBetaDemo();
     if(enabled){++analyticsRevision;el('analyticsPeople').replaceChildren();el('curatorDirectory').open=false;}
     try{sessionStorage.setItem('bgau_admin_demo',enabled?'1':'0')}catch{}
   }
@@ -381,6 +382,22 @@
     document.body.classList.toggle('owner-beta',enabled);
     el('ownerBetaToggle').checked=enabled;
     el('analyticsCenter').hidden=!enabled;
+    syncBetaDemo();
+  }
+  function syncBetaDemo(){
+    const active=document.body.matches('.owner-beta.admin-demo');
+    el('betaDemoActions').hidden=!active;
+    el('previewSchedule').hidden=active;
+  }
+  el('betaExitDemo').onclick=()=>{
+    demoMode(false);
+    el('demoToggle').focus();
+  };
+  el('betaShowPreview').onclick=event=>{
+    event.preventDefault();
+    const form=el('previewSchedule');
+    form.hidden=!form.hidden;
+    if(!form.hidden)form.querySelector('select').focus();
   }
   el('ownerBetaToggle').onchange=event=>{
     if(el('ownerBetaControl').hidden || !actor)return;
@@ -426,7 +443,9 @@
     el('analyticsTotals').textContent='За день: '+data.users+' пользователей · '+data.visits+' посещений';
     const peak=Math.max(1,...data.hours);
     el('analyticsCenterPeriod').textContent=withPeople?intervalLabel(start)+'–'+intervalLabel(end):'За день';
-    el('analyticsCenterCount').textContent=(withPeople?data.people.length:data.users)+' · уникальные';
+    const unique=withPeople?data.people.length:data.users;
+    const visitorWord={one:'посетитель',few:'посетителя',many:'посетителей',other:'посетителей'};
+    el('analyticsCenterCount').textContent=unique+' '+visitorWord[new Intl.PluralRules('ru').select(unique)];
     const sectors=data.hours.flatMap((count,hour)=>{
       const selected=withPeople && hour>=start && hour<end;
       const intensity=count?28+Math.round(70*count/peak):8;
@@ -436,6 +455,7 @@
     el('analyticsDial').style.setProperty('--hour-sectors','conic-gradient('+sectors.join(', ')+')');
     el('analyticsDial').replaceChildren(...data.hours.map((count,hour)=>{
       const button=document.createElement('button');button.type='button';button.textContent=String(hour).padStart(2,'0');
+      if(hour%6===0)button.classList.add('clock-quarter');
       button.title=intervalLabel(hour)+'–'+intervalLabel(hour+1)+' · '+count;
       button.setAttribute('aria-label',button.title);
       button.setAttribute('aria-pressed',String(withPeople && hour>=start && hour<end));
