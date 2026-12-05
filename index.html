@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1f">
-<meta name="app-version" content="2026-12-05.3">
+<meta name="app-version" content="2026-12-05.4">
 <meta name="schedule-version" content="2026-11-24">
 <meta name="description" content="Расписание БашГАУ: все группы, подгруппы, актуальные недели и офлайн-доступ.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1071,6 +1071,18 @@ html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:
 }
 @keyframes coffee-bob{50%{transform:translateY(-3px) rotateY(-7deg) rotate(2deg)}}
 @keyframes coffee-mouth-sip{30%,54%{height:11px;width:10px;border-radius:50%}}
+
+.private-wallpaper{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;background:#15191e}
+body:has(>.private-wallpaper){isolation:isolate}
+body:has(>.private-wallpaper)::before,body:has(>.private-wallpaper)::after{display:none}
+.private-wallpaper img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:private-slide var(--cycle) steps(1,end) infinite;animation-delay:var(--delay)}
+.private-wallpaper img:first-child{opacity:1}
+.private-wallpaper::after{content:'';position:absolute;inset:0;background:#10151ca0}
+.private-wallpaper::before{content:'';position:absolute;inset:-170px 0 0;z-index:1;background-image:radial-gradient(circle,#fff9 1.5px,transparent 2.5px),radial-gradient(circle,#fffc 1px,transparent 2px);background-size:140px 160px,85px 110px;background-position:10px 24px,50px 60px;animation:private-snow 8s linear infinite}
+@keyframes private-slide{0%{opacity:1}14.2857%,100%{opacity:0}}
+@keyframes private-snow{to{transform:translate(24px,160px)}}
+html[data-motion=off] .private-wallpaper img:first-child{opacity:1}
+@media(prefers-reduced-motion:reduce){.private-wallpaper img:first-child{opacity:1}}
 </style>
 </head>
 <body>

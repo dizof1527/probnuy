@@ -72,7 +72,34 @@
     for (const id of ['appShell','footer','modal','onboard']) document.getElementById(id).hidden = true;
   }
 
+  let wallpapers, wallpaperRevision=0;
+  function clearWallpapers(){
+    ++wallpaperRevision;
+    wallpapers?.remove();
+    wallpapers=null;
+  }
+  async function showWallpapers(userId){
+    const revision=++wallpaperRevision;
+    const {data,error}=await client.rpc('bgau_personal_wallpapers');
+    if(error || !data?.length || activeUser!==userId || revision!==wallpaperRevision)return;
+    const layer=document.createElement('div');
+    layer.className='private-wallpaper';
+    layer.setAttribute('aria-hidden','true');
+    const photos=data.map(({jpeg},i)=>{
+      const img=new Image();
+      img.src='data:image/jpeg;base64,'+jpeg;
+      img.alt='';
+      img.style.setProperty('--delay',i*5+'s');
+      layer.append(img);
+      return img;
+    });
+    layer.style.setProperty('--cycle',photos.length*5+'s');
+    document.body.prepend(layer);
+    wallpapers=layer;
+  }
+
   function concealWorkspace() {
+    clearWallpapers();
     delete document.documentElement.dataset.privateLayout;
     concealPersonal();
     const teacher = document.getElementById('teacherWorkspace');
@@ -205,7 +232,7 @@
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-12-05.3';
+        stylesheet.href='./private-layouts.css?v=2026-12-05.4';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);
@@ -226,6 +253,7 @@
       document.getElementById('timetableGate').hidden=true;
       document.getElementById('appShell').hidden=false;
       document.getElementById('footer').hidden=false;
+      if(personalLoaded && !window.bgauStudentPreview && !window.bgauSandbox)void showWallpapers(session.user.id);
       await loadScript('./schedule-cloud.js');
     } catch {
       document.getElementById('coffeeMascot').hidden=true;
@@ -244,11 +272,11 @@
       }
       if(teacherMode)return;
       const {data,error}=await client.rpc('bgau_access_status');
-      if(!error&&data!=='ready'){concealPersonal();goToAccount(data);return}
+      if(!error&&data!=='ready'){concealWorkspace();goToAccount(data);return}
       if(personalLoaded){
         const {data:entries,error:menuError}=await client.rpc('bgau_personal_timetable_menu');
         if(!menuError&&!entries?.some(entry=>entry.owner_id===personalOwner)){
-          concealPersonal();location.replace('./');return;
+          concealWorkspace();location.replace('./');return;
         }
       }
     } catch { /* The displayed timetable was already delivered to an authorized account. */ }
