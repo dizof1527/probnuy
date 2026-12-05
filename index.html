@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1f">
-<meta name="app-version" content="2026-12-04.12">
+<meta name="app-version" content="2026-12-05.1">
 <meta name="schedule-version" content="2026-11-24">
 <meta name="description" content="Расписание БашГАУ: все группы, подгруппы, актуальные недели и офлайн-доступ.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -810,6 +810,249 @@ html[data-motion=off] .card,html[data-motion=off] .detail,html[data-motion=off] 
 @keyframes coffee-blink{0%,42%,58%,100%{transform:scaleY(1)}49%,53%{transform:scaleY(.12)}}
 @keyframes coffee-steam{from{transform:translateY(8px);opacity:0}40%{opacity:1}to{transform:translateY(-13px);opacity:0}}
 
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--expo:cubic-bezier(.16,1,.3,1);--gx:50vw;--gy:20vh}
+::selection{background:color-mix(in srgb,var(--a) 45%,transparent)}
+html{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--a) 55%,transparent) transparent}
+body{background:transparent;position:relative}
+
+/* ---------- Живой фон: дрейфующее сияние + сетка + свет за курсором ---------- */
+body::before{content:'';position:fixed;inset:-25vmax;z-index:-2;pointer-events:none;
+ background:
+  radial-gradient(34vmax 34vmax at 20% 24%,color-mix(in srgb,var(--a) 28%,transparent),transparent 64%),
+  radial-gradient(30vmax 30vmax at 80% 14%,color-mix(in srgb,var(--prac) 22%,transparent),transparent 62%),
+  radial-gradient(38vmax 38vmax at 72% 86%,color-mix(in srgb,var(--lec) 20%,transparent),transparent 64%),
+  radial-gradient(26vmax 26vmax at 12% 80%,color-mix(in srgb,var(--a) 14%,transparent),transparent 62%);
+ animation:aurora-drift 28s ease-in-out infinite alternate;will-change:transform}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(color-mix(in srgb,var(--t) 4%,transparent) 1px,transparent 1px) 0 0/46px 46px,
+  linear-gradient(90deg,color-mix(in srgb,var(--t) 4%,transparent) 1px,transparent 1px) 0 0/46px 46px;
+ -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 0,transparent 75%);
+ mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 0,transparent 75%)}
+html::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(480px circle at var(--gx) var(--gy),color-mix(in srgb,var(--a) 13%,transparent),transparent 65%)}
+@keyframes aurora-drift{
+ 0%{transform:translate3d(-3%,-2%,0) rotate(0deg) scale(1)}
+ 50%{transform:translate3d(4%,3%,0) rotate(6deg) scale(1.08)}
+ 100%{transform:translate3d(-2%,5%,0) rotate(-5deg) scale(1.04)}}
+
+/* ---------- Вступительная «шторка» при загрузке ---------- */
+html:has(#appShell:not([hidden]))::after{content:'БашГАУ';position:fixed;inset:0;z-index:9999;display:grid;place-items:center;pointer-events:none;
+ font:800 clamp(44px,13vw,128px)/1 var(--f);letter-spacing:-.05em;color:var(--t);
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--a) 24%,var(--bg)),var(--bg) 72%);
+ animation:curtain 1.25s var(--expo) .05s both}
+@keyframes curtain{
+ 0%{clip-path:circle(150% at 50% 50%);letter-spacing:.35em;opacity:1;transform:scale(1.04)}
+ 40%{clip-path:circle(150% at 50% 50%);letter-spacing:-.05em;opacity:1;transform:scale(1)}
+ 99%{opacity:1}
+ 100%{clip-path:circle(0% at 50% 50%);opacity:0;visibility:hidden;transform:scale(.96)}}
+html[data-motion=off]:has(#appShell:not([hidden]))::after{display:none}
+
+/* ---------- Появление блоков страницы ---------- */
+@keyframes reveal-pro{from{opacity:0;transform:translate3d(0,26px,0) scale(.98);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes slide-right{from{opacity:0;transform:translate3d(-40px,0,0)}to{opacity:1;transform:none}}
+.header{animation:reveal-pro .9s var(--expo) .85s both}
+.schedule-toolbar{animation:reveal-pro .9s var(--expo) .95s both}
+.utility-strip{animation:reveal-pro .9s var(--expo) .9s both}
+.insights{animation:none}
+.insights>*{animation:reveal-pro .9s var(--expo) backwards}
+.insights>*:nth-child(1){animation-delay:1.05s}.insights>*:nth-child(2){animation-delay:1.18s}.insights>*:nth-child(3){animation-delay:1.3s}
+.sidebar{animation:slide-right .9s var(--expo) .8s both;background:color-mix(in srgb,var(--s) 38%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+html[data-motion=off] .header,html[data-motion=off] .schedule-toolbar,html[data-motion=off] .utility-strip,html[data-motion=off] .insights>*,html[data-motion=off] .sidebar{animation:none}
+
+/* ---------- Заголовок и логотип ---------- */
+.header h1,.brand-wordmark{background:linear-gradient(100deg,var(--t) 0%,var(--t) 38%,var(--a) 50%,var(--t) 62%,var(--t) 100%);background-size:260% 100%;
+ -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:title-shine 7s ease-in-out 2s infinite}
+@keyframes title-shine{0%,60%{background-position:100% 0}100%{background-position:-60% 0}}
+.logo{position:relative;isolation:isolate;box-shadow:0 0 0 1px color-mix(in srgb,var(--a) 55%,transparent),0 10px 30px -10px var(--a);animation:logo-float 5.5s ease-in-out infinite}
+.logo::after{content:'';position:absolute;inset:-70%;z-index:2;pointer-events:none;
+ background:conic-gradient(from 0deg,transparent 0 74%,rgba(255,255,255,.7) 84%,transparent 94%);mix-blend-mode:overlay;animation:logo-sweep 4.5s linear infinite}
+@keyframes logo-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-3deg)}}
+@keyframes logo-sweep{to{transform:rotate(360deg)}}
+.eyebrow{background:linear-gradient(90deg,var(--a),var(--m));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+
+/* ---------- Кнопки-иконки, пилюли, выборы ---------- */
+.icon,.pill,.choice,.quick-today,.install-shortcut,.group-switch,.weekbar button,.subgroups button,.teacher-shortcut,.offline-pill,.notes-cta,.text-link{
+ transition:transform .5s var(--spring),background-color .3s,border-color .3s,box-shadow .4s,color .3s,opacity .3s}
+.icon:active,.pill:active,.choice:active,.quick-today:active,.install-shortcut:active,.group-switch:active,.notes-cta:active,.weekbar button:active,.teacher-shortcut:active{transform:scale(.92)}
+.icon{background:color-mix(in srgb,var(--s) 60%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.support-shortcut{animation:support-glow 3.6s ease-in-out infinite}
+@keyframes support-glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 0%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--a) 16%,transparent)}}
+.pill.on{box-shadow:0 8px 22px -10px var(--a);animation:pop .5s var(--spring)}
+.install-shortcut{box-shadow:0 10px 26px -10px var(--a)}
+.choice{background:linear-gradient(150deg,color-mix(in srgb,var(--s) 90%,transparent),color-mix(in srgb,var(--s2) 70%,transparent))}
+@keyframes pop{0%{transform:scale(.82)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+@media(hover:hover) and (pointer:fine){
+ .icon:hover{transform:rotate(10deg) scale(1.1);border-color:var(--a);box-shadow:0 8px 22px -10px var(--a)}
+ .choice:hover{transform:translateY(-4px);border-color:var(--a);box-shadow:0 16px 34px -18px var(--a)}
+ .pill:not(.on):hover,.quick-today:hover,.teacher-shortcut:hover,.group-switch:hover,.notes-cta:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--a) 70%,var(--l));box-shadow:0 12px 28px -16px var(--a)}
+ .install-shortcut:hover{transform:translateY(-2px) scale(1.03)}
+ .text-link:hover{transform:translateX(4px)}
+}
+
+/* ---------- Боковое меню ---------- */
+.nav-item{position:relative;isolation:isolate;transition:transform .5s var(--spring),background-color .3s,color .3s,box-shadow .4s}
+.nav-item .ui-icon{transition:transform .55s var(--spring)}
+.nav-item:not(.active):active{transform:scale(.96)}
+.nav-item.active{background:linear-gradient(120deg,var(--a),color-mix(in srgb,var(--a) 72%,var(--t)));box-shadow:0 12px 30px -12px var(--a)}
+.nav-item.active::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%) 220% 0/250% 100% no-repeat;animation:nav-shine 4.2s ease-in-out 1.4s infinite}
+@keyframes nav-shine{0%,55%{background-position:220% 0}100%{background-position:-120% 0}}
+@media(hover:hover) and (pointer:fine){
+ .nav-item:not(.active):hover{transform:translateX(5px)}
+ .nav-item:hover .ui-icon{transform:scale(1.2) rotate(-9deg)}
+}
+
+/* ---------- Выбор дня недели ---------- */
+.day-nav button{transition:transform .5s var(--spring),background-color .3s,border-color .3s,box-shadow .45s,color .3s;background:color-mix(in srgb,var(--s) 45%,transparent)}
+.day-nav button:active{transform:scale(.9)}
+.day-nav button.on{transform:translateY(-3px);animation:day-pop .65s var(--spring);box-shadow:0 14px 30px -12px var(--a),0 0 0 4px color-mix(in srgb,var(--a) 15%,transparent)}
+@keyframes day-pop{0%{transform:translateY(6px) scale(.86)}55%{transform:translateY(-7px) scale(1.08)}100%{transform:translateY(-3px) scale(1)}}
+
+/* ---------- Карточки пар ---------- */
+.card{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;
+ background:linear-gradient(145deg,color-mix(in srgb,var(--s) 82%,transparent),color-mix(in srgb,var(--s) 58%,transparent));
+ border-color:color-mix(in srgb,var(--t) 9%,var(--l));
+ transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+ transition:transform .55s var(--expo),border-color .35s,box-shadow .45s,background-color .3s,opacity .3s;will-change:transform}
+@media(min-width:761px){.card{-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}}
+.card::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
+ background:radial-gradient(380px circle at var(--mx) var(--my),color-mix(in srgb,var(--class-color) 20%,transparent),transparent 62%)}
+.card:active{transform:perspective(1000px) scale(.985)}
+.card-button{transition:background-color .3s}
+.card-chevron{transition:transform .55s var(--spring),color .3s}
+.card-button[aria-expanded=true] .card-chevron{transform:rotate(90deg) scale(1.25);color:var(--a)}
+@media(hover:hover) and (pointer:fine){
+ .card:hover{transform:perspective(1000px) translateY(-4px) rotateX(var(--rx)) rotateY(var(--ry));
+  box-shadow:0 22px 44px -22px color-mix(in srgb,var(--class-color) 55%,#000)}
+ .card:hover::before{opacity:1}
+ .card:hover .card-chevron{transform:translateX(4px)}
+}
+@keyframes card-in-x{
+ 0%{opacity:0;transform:perspective(900px) translate3d(0,40px,0) rotateX(-16deg) scale(.95);filter:blur(10px)}
+ 60%{filter:blur(0)}
+ 100%{opacity:1;transform:perspective(900px) translate3d(0,0,0) rotateX(0) scale(1);filter:blur(0)}}
+html:not([data-motion=off]) .cards.is-changing>.card,html:not([data-motion=off]) .cards.is-changing>.empty{animation:card-in-x .8s var(--expo) backwards;animation-delay:calc(var(--stagger,0ms) * 1.7)}
+.card.past{opacity:.78;filter:saturate(.75)}
+.card.past:hover{opacity:1;filter:none}
+
+/* Текущая пара: бегущая светящаяся рамка */
+.card.live{box-shadow:inset 3px 0 var(--a),0 18px 44px -22px var(--a)}
+.card.live>.card-button::after{content:'';position:absolute;inset:-1px;border-radius:inherit;padding:1.6px;pointer-events:none;
+ background:conic-gradient(from var(--ang),transparent 0 58%,var(--a) 78%,transparent 96%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;animation:ang-spin 3.4s linear infinite}
+@keyframes ang-spin{to{--ang:360deg}}
+.lesson-live{animation:live-chip 2.2s ease-in-out infinite}
+@keyframes live-chip{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 45%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
+
+/* ---------- Раскрытие карточки ---------- */
+@keyframes detail-open{
+ from{opacity:0;clip-path:inset(0 0 100% 0);transform:translate3d(0,-14px,0);filter:blur(5px)}
+ to{opacity:1;clip-path:inset(0 0 -40px 0);transform:none;filter:blur(0)}}
+@keyframes detail-item{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+.detail{animation:detail-open .65s var(--expo) both;transform-origin:top center}
+.detail>*{animation:detail-item .6s var(--expo) backwards}
+.detail>*:nth-child(1){animation-delay:.08s}.detail>*:nth-child(2){animation-delay:.14s}.detail>*:nth-child(3){animation-delay:.2s}
+.detail>*:nth-child(4){animation-delay:.26s}.detail>*:nth-child(5){animation-delay:.32s}.detail>*:nth-child(6){animation-delay:.38s}
+.detail>*:nth-child(n+7){animation-delay:.44s}
+
+/* ---------- Панель «Сейчас» и неделя ---------- */
+.current-panel,.week-panel{background:linear-gradient(145deg,color-mix(in srgb,var(--a) 10%,var(--s)),color-mix(in srgb,var(--s) 80%,transparent));
+ -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3)}
+.current-panel::after{content:'';position:absolute;inset:-70%;pointer-events:none;z-index:0;
+ background:radial-gradient(circle at 78% 30%,color-mix(in srgb,var(--a) 22%,transparent) 0,transparent 24%);animation:panel-orbit 14s linear infinite}
+.current-panel>*{position:relative;z-index:1}
+@keyframes panel-orbit{to{transform:rotate(360deg)}}
+.jump-current::after{content:'';position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1px solid var(--indicator-color);animation:ring-out 2.4s ease-out infinite}
+@keyframes ring-out{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.35,1.7);opacity:0}}
+
+/* ---------- Нижняя навигация на телефоне ---------- */
+.footer{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5)}
+.footer::before{content:'';position:absolute;left:12%;right:12%;top:0;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--a),transparent);opacity:.7}
+.footer button{transition:transform .5s var(--spring),color .3s,background-color .3s}
+.footer button:active{transform:scale(.88)}
+.footer button.active .ui-icon{animation:icon-pop .7s var(--spring)}
+.footer button.active{box-shadow:0 8px 22px -12px var(--a)}
+@keyframes icon-pop{0%{transform:translateY(8px) scale(.6) rotate(-14deg)}60%{transform:translateY(-5px) scale(1.25) rotate(6deg)}100%{transform:none}}
+
+/* ---------- Окна (меню, группы, настройки): эффектное открытие ---------- */
+.overlay{animation:veil-x .55s var(--expo) both}
+.overlay.is-closing{animation:veil-out .22s ease both}
+@keyframes veil-x{from{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}to{opacity:1}}
+html:not([data-motion=off]) .overlay:not(.is-closing) .panel{animation:panel-open .75s var(--expo) both;transform-origin:50% 100%}
+.overlay.is-closing .panel{animation:panel-close .22s ease-in both}
+@keyframes panel-open{
+ 0%{opacity:0;transform:perspective(1200px) translate3d(0,70px,0) rotateX(20deg) scale(.86);filter:blur(12px)}
+ 55%{filter:blur(0)}
+ 100%{opacity:1;transform:perspective(1200px) translate3d(0,0,0) rotateX(0) scale(1)}}
+@keyframes panel-close{to{opacity:0;transform:perspective(1200px) translate3d(0,40px,0) rotateX(10deg) scale(.92);filter:blur(6px)}}
+@keyframes sheet-up{from{transform:translate3d(0,108%,0)}to{transform:translate3d(0,0,0)}}
+@media(max-width:760px){
+ html:not([data-motion=off]) .overlay:not(.is-closing) .panel{animation:sheet-up .7s var(--expo) both}
+}
+.panel{border-color:color-mix(in srgb,var(--a) 28%,var(--l));
+ background:linear-gradient(180deg,color-mix(in srgb,var(--a) 9%,var(--bg)),var(--bg) 42%);
+ box-shadow:0 40px 120px -24px color-mix(in srgb,var(--a) 38%,#000),inset 0 1px 0 color-mix(in srgb,var(--t) 12%,transparent)}
+.panel-head h2{background:linear-gradient(100deg,var(--t),color-mix(in srgb,var(--a) 70%,var(--t)));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+
+/* Каскад элементов внутри окна (только в момент открытия) */
+@keyframes item-in{from{opacity:0;transform:translate3d(0,22px,0) scale(.97)}to{opacity:1;transform:none}}
+#modal.fx-open .panel-head>*,#onboard.fx-open .panel-head>*,#onboard.fx-open .muted,#onboard.fx-open .welcome-mark{animation:item-in .7s var(--expo) backwards;animation-delay:.12s}
+#modal.fx-open .panel-body>*,#onboard.fx-open .lang-grid>*{animation:item-in .7s var(--expo) backwards}
+#modal.fx-open .panel-body .grid>*,#modal.fx-open .panel-body .row>*,#modal.fx-open .panel-body .lang-grid>*{animation:item-in .7s var(--expo) backwards}
+
+#modal.fx-open .panel-body>*:nth-child(1){animation-delay:165ms}
+#modal.fx-open .panel-body .grid>*:nth-child(1),#modal.fx-open .panel-body .row>*:nth-child(1),#modal.fx-open .panel-body .lang-grid>*:nth-child(1),#onboard.fx-open .lang-grid>*:nth-child(1){animation-delay:295ms}
+#modal.fx-open .panel-body>*:nth-child(2){animation-delay:210ms}
+#modal.fx-open .panel-body .grid>*:nth-child(2),#modal.fx-open .panel-body .row>*:nth-child(2),#modal.fx-open .panel-body .lang-grid>*:nth-child(2),#onboard.fx-open .lang-grid>*:nth-child(2){animation-delay:330ms}
+#modal.fx-open .panel-body>*:nth-child(3){animation-delay:255ms}
+#modal.fx-open .panel-body .grid>*:nth-child(3),#modal.fx-open .panel-body .row>*:nth-child(3),#modal.fx-open .panel-body .lang-grid>*:nth-child(3),#onboard.fx-open .lang-grid>*:nth-child(3){animation-delay:365ms}
+#modal.fx-open .panel-body>*:nth-child(4){animation-delay:300ms}
+#modal.fx-open .panel-body .grid>*:nth-child(4),#modal.fx-open .panel-body .row>*:nth-child(4),#modal.fx-open .panel-body .lang-grid>*:nth-child(4),#onboard.fx-open .lang-grid>*:nth-child(4){animation-delay:400ms}
+#modal.fx-open .panel-body>*:nth-child(5){animation-delay:345ms}
+#modal.fx-open .panel-body .grid>*:nth-child(5),#modal.fx-open .panel-body .row>*:nth-child(5),#modal.fx-open .panel-body .lang-grid>*:nth-child(5),#onboard.fx-open .lang-grid>*:nth-child(5){animation-delay:435ms}
+#modal.fx-open .panel-body>*:nth-child(6){animation-delay:390ms}
+#modal.fx-open .panel-body .grid>*:nth-child(6),#modal.fx-open .panel-body .row>*:nth-child(6),#modal.fx-open .panel-body .lang-grid>*:nth-child(6),#onboard.fx-open .lang-grid>*:nth-child(6){animation-delay:470ms}
+#modal.fx-open .panel-body>*:nth-child(7){animation-delay:435ms}
+#modal.fx-open .panel-body .grid>*:nth-child(7),#modal.fx-open .panel-body .row>*:nth-child(7),#modal.fx-open .panel-body .lang-grid>*:nth-child(7),#onboard.fx-open .lang-grid>*:nth-child(7){animation-delay:505ms}
+#modal.fx-open .panel-body>*:nth-child(8){animation-delay:480ms}
+#modal.fx-open .panel-body .grid>*:nth-child(8),#modal.fx-open .panel-body .row>*:nth-child(8),#modal.fx-open .panel-body .lang-grid>*:nth-child(8),#onboard.fx-open .lang-grid>*:nth-child(8){animation-delay:540ms}
+#modal.fx-open .panel-body>*:nth-child(9){animation-delay:525ms}
+#modal.fx-open .panel-body .grid>*:nth-child(9),#modal.fx-open .panel-body .row>*:nth-child(9),#modal.fx-open .panel-body .lang-grid>*:nth-child(9),#onboard.fx-open .lang-grid>*:nth-child(9){animation-delay:575ms}
+#modal.fx-open .panel-body>*:nth-child(10){animation-delay:570ms}
+#modal.fx-open .panel-body .grid>*:nth-child(10),#modal.fx-open .panel-body .row>*:nth-child(10),#modal.fx-open .panel-body .lang-grid>*:nth-child(10),#onboard.fx-open .lang-grid>*:nth-child(10){animation-delay:610ms}
+#modal.fx-open .panel-body>*:nth-child(11){animation-delay:615ms}
+#modal.fx-open .panel-body .grid>*:nth-child(11),#modal.fx-open .panel-body .row>*:nth-child(11),#modal.fx-open .panel-body .lang-grid>*:nth-child(11),#onboard.fx-open .lang-grid>*:nth-child(11){animation-delay:645ms}
+#modal.fx-open .panel-body>*:nth-child(12){animation-delay:660ms}
+#modal.fx-open .panel-body .grid>*:nth-child(12),#modal.fx-open .panel-body .row>*:nth-child(12),#modal.fx-open .panel-body .lang-grid>*:nth-child(12),#onboard.fx-open .lang-grid>*:nth-child(12){animation-delay:680ms}
+#modal.fx-open .panel-body>*:nth-child(13){animation-delay:705ms}
+#modal.fx-open .panel-body .grid>*:nth-child(13),#modal.fx-open .panel-body .row>*:nth-child(13),#modal.fx-open .panel-body .lang-grid>*:nth-child(13),#onboard.fx-open .lang-grid>*:nth-child(13){animation-delay:715ms}
+#modal.fx-open .panel-body>*:nth-child(14){animation-delay:750ms}
+#modal.fx-open .panel-body .grid>*:nth-child(14),#modal.fx-open .panel-body .row>*:nth-child(14),#modal.fx-open .panel-body .lang-grid>*:nth-child(14),#onboard.fx-open .lang-grid>*:nth-child(14){animation-delay:750ms}
+#modal.fx-open .panel-body>*:nth-child(n+15){animation-delay:800ms}
+
+/* ---------- Волны нажатия, уведомление ---------- */
+.fx-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:3;transform:scale(0);opacity:.65;
+ background:radial-gradient(circle,color-mix(in srgb,var(--t) 30%,transparent) 0,transparent 68%);animation:fx-ripple .75s var(--expo) forwards}
+@keyframes fx-ripple{to{transform:scale(1);opacity:0}}
+.toast{transition:opacity .3s,transform .65s var(--spring);box-shadow:0 18px 40px -14px color-mix(in srgb,var(--a) 55%,#000)}
+
+/* ---------- Без анимации: отключаем всё движение этого слоя ---------- */
+html[data-motion=off] body::before,html[data-motion=off] .logo,html[data-motion=off] .logo::after,html[data-motion=off] .header h1,html[data-motion=off] .brand-wordmark,
+html[data-motion=off] .current-panel::after,html[data-motion=off] .support-shortcut,html[data-motion=off] .jump-current::after,
+html[data-motion=off] .card.live>.card-button::after,html[data-motion=off] .lesson-live,html[data-motion=off] .nav-item.active::before,
+html[data-motion=off] .day-nav button.on,html[data-motion=off] .pill.on,html[data-motion=off] .footer button.active .ui-icon,
+html[data-motion=off] .overlay,html[data-motion=off] .overlay .panel,html[data-motion=off] .detail,html[data-motion=off] .detail>*{animation:none!important}
+html[data-motion=off] .card,html[data-motion=off] .icon,html[data-motion=off] .choice,html[data-motion=off] .nav-item{transition-duration:.01ms!important;transform:none!important}
+html[data-motion=off] .fx-ripple{display:none}
+@media(prefers-reduced-motion:reduce){
+ html:has(#appShell:not([hidden]))::after{display:none}
+ body::before{animation:none}
+ .card,.icon,.choice,.nav-item,.day-nav button{transform:none!important}
+ .fx-ripple{display:none}
+}
 </style>
 </head>
 <body>

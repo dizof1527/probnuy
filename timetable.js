@@ -674,7 +674,7 @@ for(const [lang,[tomorrow,eveningReminder,reminderScope,noClassesTomorrow]] of O
 for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Object.entries({"ru":["Новая функция","Включить вечернее напоминание","Открой расписание, чтобы посмотреть пары."],"en":["New feature","Turn on the evening reminder","Open the timetable to see your classes."],"es":["Nueva función","Activar el recordatorio","Abre el horario para ver las clases."],"fr":["Nouveauté","Activer le rappel du soir","Ouvrez l’emploi du temps pour voir les cours."],"pt":["Nova função","Ativar o lembrete","Abra o horário para ver as aulas."]})){
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
-const APP_RELEASE='2026-12-04.12';
+const APP_RELEASE='2026-12-05.1';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};
@@ -1400,3 +1400,68 @@ function tick(){
  lastCalendarDay=calendar;
 }
 setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('animations-paused',document.hidden);if(!document.hidden){tick();refreshOfflineHint()}});
+
+/* ===== AURORA GLASS: слой движения (свет за курсором, наклон карточек, волны при нажатии, каскад в окнах) ===== */
+(()=>{
+ try{
+  const root=document.documentElement;
+  const calm=()=>{try{return typeof reducedMotion==='function'?reducedMotion():matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}};
+
+  /* Свет за курсором и мягкий 3D-наклон карточки под мышью (только мышь) */
+  let raf=0,px=0,py=0,over=null;
+  const tick=()=>{
+   raf=0;
+   root.style.setProperty('--gx',px+'px');root.style.setProperty('--gy',py+'px');
+   const card=over&&over.closest?over.closest('.card'):null;
+   if(!card)return;
+   const r=card.getBoundingClientRect();
+   if(!r.width||!r.height)return;
+   const x=(px-r.left)/r.width,y=(py-r.top)/r.height;
+   card.style.setProperty('--mx',(x*100).toFixed(1)+'%');
+   card.style.setProperty('--my',(y*100).toFixed(1)+'%');
+   if(card.querySelector('.detail')){card.style.setProperty('--rx','0deg');card.style.setProperty('--ry','0deg');return}
+   card.style.setProperty('--ry',((x-.5)*7).toFixed(2)+'deg');
+   card.style.setProperty('--rx',((.5-y)*5).toFixed(2)+'deg');
+  };
+  addEventListener('pointermove',e=>{
+   if(e.pointerType!=='mouse'||calm())return;
+   px=e.clientX;py=e.clientY;over=e.target;
+   if(!raf)raf=requestAnimationFrame(tick);
+  },{passive:true});
+  addEventListener('pointerout',e=>{
+   const card=e.target&&e.target.closest?e.target.closest('.card'):null;
+   if(card&&!card.contains(e.relatedTarget instanceof Node?e.relatedTarget:null)){card.style.removeProperty('--rx');card.style.removeProperty('--ry')}
+  },{passive:true});
+
+  /* Волна от точки нажатия на кнопках */
+  addEventListener('pointerdown',e=>{
+   if(calm()||(e.pointerType==='mouse'&&e.button!==0))return;
+   const el=e.target&&e.target.closest?e.target.closest('button'):null;
+   if(!el||el.querySelector('.fx-ripple')||el.disabled||el.hidden||el.closest('.sheet-grip')||el.matches('.footer .credit'))return;
+   const r=el.getBoundingClientRect();if(!r.width)return;
+   const d=Math.max(r.width,r.height)*2.2;
+   const wave=document.createElement('span');
+   wave.className='fx-ripple';wave.setAttribute('aria-hidden','true');
+   wave.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+   const wasStatic=getComputedStyle(el).position==='static',prevOverflow=el.style.overflow;
+   if(wasStatic)el.style.position='relative';
+   el.style.overflow='hidden';
+   el.appendChild(wave);
+   setTimeout(()=>{
+    wave.remove();
+    if(!el.querySelector('.fx-ripple')){el.style.overflow=prevOverflow;if(wasStatic)el.style.position=''}
+   },800);
+  },{passive:true});
+
+  /* Каскадное появление содержимого окон в момент открытия */
+  for(const id of ['modal','onboard']){
+   const el=document.getElementById(id);if(!el)continue;
+   el.classList.remove('fx-open');
+   new MutationObserver(()=>{
+    if(el.hidden){clearTimeout(el._fx);el.classList.remove('fx-open');return}
+    el.classList.remove('fx-open');void el.offsetWidth;el.classList.add('fx-open');
+    clearTimeout(el._fx);el._fx=setTimeout(()=>el.classList.remove('fx-open'),1500);
+   }).observe(el,{attributes:true,attributeFilter:['hidden']});
+  }
+ }catch(error){console.warn('Aurora motion layer skipped:',error)}
+})();
