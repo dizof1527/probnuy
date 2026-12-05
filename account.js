@@ -54,8 +54,8 @@
   const pageSize = 30;
   const redirectTo = new URL('./account.html', location.href).href;
   const params = new URLSearchParams(location.search);
-  const nextSchedule = params.get('next') === 'schedule';
-  const scheduleUrl = new URL(params.get('tomorrow')==='1'?'./?tomorrow=1':'./',location.href).href;
+  const nextSchedule = params.get('next') === 'schedule' && !params.has('returned');
+  const scheduleUrl = new URL(params.get('tomorrow')==='1'?'./?tomorrow=1&fromLogin=1':'./?fromLogin=1',location.href).href;
   let mode = 'login', actor = null, role = '', generation = 0, listing = 0, search = '', offset = 0;
   let signupStep = 0;
   let authBusy = false;

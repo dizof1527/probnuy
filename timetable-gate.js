@@ -15,6 +15,7 @@
   function goToAccount(reason) {
     const url = new URL('./account.html',location.href);
     url.searchParams.set('next','schedule');
+    if(new URLSearchParams(location.search).has('fromLogin'))url.searchParams.set('returned','1');
     if(new URLSearchParams(location.search).get('tomorrow')==='1')url.searchParams.set('tomorrow','1');
     if (reason) url.searchParams.set('reason',reason);
     location.replace(url.href);
@@ -232,7 +233,7 @@
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-12-05.4';
+        stylesheet.href='./private-layouts.css?v=2026-12-05.5';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);
@@ -253,7 +254,7 @@
       document.getElementById('timetableGate').hidden=true;
       document.getElementById('appShell').hidden=false;
       document.getElementById('footer').hidden=false;
-      if(personalLoaded && !window.bgauStudentPreview && !window.bgauSandbox)void showWallpapers(session.user.id);
+      if(personalLoaded && !window.bgauStudentPreview && !window.bgauSandbox)void showWallpapers(session.user.id).catch(()=>{});
       await loadScript('./schedule-cloud.js');
     } catch {
       document.getElementById('coffeeMascot').hidden=true;
