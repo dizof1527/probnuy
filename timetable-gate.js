@@ -233,7 +233,7 @@
       if(layoutAccess.data===true && activeUser===session.user.id){
         const stylesheet=document.createElement('link');
         stylesheet.rel='stylesheet';
-        stylesheet.href='./private-layouts.css?v=2026-12-05.5';
+        stylesheet.href='./private-layouts.css?v=2026-12-05.6';
         stylesheet.dataset.onlineFeature='';
         const loaded=await new Promise(resolve=>{
           stylesheet.onload=()=>resolve(true);

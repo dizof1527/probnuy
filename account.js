@@ -449,12 +449,42 @@
   analyticsDay.onchange=()=>void loadAnalytics();
   el('analyticsRange').onsubmit=event=>{event.preventDefault();void loadAnalytics(true)};
 
+  const betaField=el('designBetaField'), betaToggle=el('designBeta');
+  const accountStyles=el('accountStyles'), regularStyles=accountStyles.href;
+  let betaLink;
+  function setAccountBeta(enabled){
+    betaLink?.remove();
+    betaLink=null;
+    accountStyles.disabled=false;
+    betaToggle.checked=enabled;
+    if(!enabled)return;
+    const link=document.createElement('link');
+    link.rel='stylesheet';
+    link.href=regularStyles.replace('account.css','account-beta.css');
+    link.onload=()=>{if(betaLink===link)accountStyles.disabled=true;};
+    link.onerror=()=>{
+      if(betaLink!==link)return;
+      setAccountBeta(false);
+      notify('loadDetailsError',true);
+    };
+    betaLink=link;
+    document.head.append(link);
+  }
+  betaToggle.onchange=()=>{
+    if(betaField.hidden || !actor)return;
+    try{localStorage.setItem('bgau_account_beta:'+actor.id,betaToggle.checked?'1':'0')}catch{}
+    setAccountBeta(betaToggle.checked);
+  };
   async function showAdminTools(request){
     adminTools.hidden=false;
     try{demoMode(sessionStorage.getItem('bgau_admin_demo')==='1')}catch{}
     const {data:owner}=await client.rpc('bgau_site_owner_access');
     if(request!==generation)return;
     el('sandboxLink').hidden=el('memberSortField').hidden=analyticsPanel.hidden=owner!==true;
+    betaField.hidden=owner!==true;
+    if(owner===true){
+      try{setAccountBeta(localStorage.getItem('bgau_account_beta:'+actor.id)==='1')}catch{}
+    }
     if(owner===true){analyticsDay.value=analyticsDay.max=ufaDate();void loadAnalytics();}
     try{
       const data=await groups();
@@ -474,6 +504,8 @@
     el('ownCard').replaceChildren();
     el('accounts').replaceChildren();
     el('paging').hidden = true;
+    betaField.hidden=true;
+    setAccountBeta(false);
     adminTools.hidden=analyticsPanel.hidden=true;
 
     el('memberSortField').hidden=true;

@@ -12,11 +12,11 @@
         document.documentElement.dataset.motion = 'off';
     } catch {}
   </script>
-  <link rel="stylesheet" href="./account.css?v=2026-12-05.5">
+  <link id="accountStyles" rel="stylesheet" href="./account.css?v=2026-12-05.6">
   <script defer src="./vendor/supabase-2.119.2.js"></script>
   <script defer src="./supabase-client.js"></script>
-  <script defer src="./account-language.js?v=2026-12-05.5"></script>
-  <script defer src="./account.js?v=2026-12-05.5"></script>
+  <script defer src="./account-language.js?v=2026-12-05.6"></script>
+  <script defer src="./account.js?v=2026-12-05.6"></script>
 </head>
 <body>
   <header class="site-header">
@@ -124,6 +124,7 @@
       </details>
       <section id="adminTools" hidden>
         <h2>Инструменты администратора</h2>
+        <label id="designBetaField" hidden><input id="designBeta" type="checkbox"> Новый дизайн кабинета · бета</label>
         <label class="demo-setting"><input id="demoToggle" type="checkbox"> Режим демонстрации</label>
         <p id="demoNotice" role="status" hidden><strong>Режим демонстрации включён</strong><br>Данные аккаунтов и журнал скрыты на этой странице.</p>
         <form id="previewSchedule">
