@@ -243,7 +243,7 @@ function renderCards(animate=false){
  renderDaySummary(rows);syncJumpToCurrent();
 }
 let modalCloseTimer=0,returnFocus=null;
-const reducedMotion=()=>state.appearance?.motion===false||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion=()=>state.appearance?.motion===false||!document.documentElement.hasAttribute('data-motion-override') && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function syncOverlays(){const locked=!$('modal').hidden||!$('onboard').hidden;document.body.classList.toggle('modal-open',locked);$('appShell').inert=locked;$('footer').inert=locked;if($('jumpCurrent'))$('jumpCurrent').inert=locked;backgroundEffects.sync();syncJumpToCurrent()}
 function openModal(kind){
  clearTimeout(modalCloseTimer);const sheet=$('modal').querySelector('.panel');for(const property of ['transform','transition','animation','--sheet-offset'])sheet.style.removeProperty(property);const wasHidden=$('modal').hidden;
@@ -578,6 +578,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  case 'effectMotion':updateAppearance('effectMotion',value);break;
  case 'density':updateAppearance('density',value);break;
  case 'undoAppearance':undoAppearance();break;
+ case 'forceMotion':{const force=read('bgau_force_motion')!=='1';save('bgau_force_motion',force?'1':'0');updateAppearance('motion',force||state.appearance.motion);renderAppearanceSettings();break;}
  case 'toggleBackgroundMotion':updateAppearance('effectMotion',state.appearance.effectMotion==='still'||state.appearance.effectMotion==='auto'&&matchMedia('(prefers-reduced-motion: reduce)').matches?'animated':'still');break;
  case 'jumpCurrent':goToday(true);break;
  case 'nextTeachingDay':nextTeachingDay();break;
@@ -674,7 +675,7 @@ for(const [lang,[tomorrow,eveningReminder,reminderScope,noClassesTomorrow]] of O
 for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Object.entries({"ru":["Новая функция","Включить вечернее напоминание","Открой расписание, чтобы посмотреть пары."],"en":["New feature","Turn on the evening reminder","Open the timetable to see your classes."],"es":["Nueva función","Activar el recordatorio","Abre el horario para ver las clases."],"fr":["Nouveauté","Activer le rappel du soir","Ouvrez l’emploi du temps pour voir les cours."],"pt":["Nova função","Ativar o lembrete","Abra o horário para ver as aulas."]})){
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
-const APP_RELEASE='2026-12-05.1';
+const APP_RELEASE='2026-12-05.2';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};
@@ -751,7 +752,7 @@ function applyAppearance(){
  const iconColor=contrastColor(iconBase,surface2,3),indicatorColor=indicatorForPalette(p.indicatorColor,iconColor,surface2,p.indicatorSaturation);
  const values={'--indicator-strength':String(.25+.75*p.indicatorSaturation/200),'--indicator-width':(3+3*p.indicatorSaturation/200)+'px','--indicator-color':indicatorColor,'--indicator-text':contrastColor(indicatorColor,surface,4.5),'--indicator-calendar':contrastColor(indicatorColor,calendarSurface,3),'--indicator-calendar-active':contrastColor(indicatorColor,calendarColor,3),'--calendar-bg':calendarSurface,'--calendar-text':calendarInk,'--calendar-border':contrastColor(mixColor(calendarColor,bg,.35),calendarSurface,1.5),'--calendar-active':calendarColor,'--calendar-active-text':contrastColor(light?'#15181d':'#f5f6f8',calendarColor,4.5),'--bg':bg,'--s':surface,'--s2':surface2,'--t':ink,'--m':contrastColor(mixColor(ink,bg,.27),surface2,4.5),'--l':mixColor(bg,toward,.22),'--a':accent,'--ao':colorContrast('#000000',accent)>colorContrast('#ffffff',accent)?'#000000':'#ffffff','--lec':contrastColor(preset?saturateIndicator(preset.lec||preset.a,p.paletteSaturation):light?'#365e8b':'#a8bdd8',surface2,3),'--prac':contrastColor(preset?saturateIndicator(preset.prac||preset.a,p.paletteSaturation):light?'#356d5e':'#a8c5ba',surface2,3),'--icon-color':iconColor,'--text-scale':String(p.fontSize/100)};
  for(const [key,value] of Object.entries(values))root.style.setProperty(key,value);
- root.style.colorScheme=light?'light':'dark';root.dataset.density=p.density;root.dataset.colorMode=p.mode;root.dataset.motion=p.motion?'on':'off';root.dataset.glass=p.glass?'on':'off';root.dataset.shadows=p.shadows?'on':'off';
+ root.style.colorScheme=light?'light':'dark';root.dataset.density=p.density;root.dataset.colorMode=p.mode;root.dataset.motion=p.motion?'on':'off';root.toggleAttribute('data-motion-override',p.motion&&read('bgau_force_motion')==='1');root.dataset.glass=p.glass?'on':'off';root.dataset.shadows=p.shadows?'on':'off';
  document.querySelector('meta[name="theme-color"]').content=bg;
  backgroundEffects.sync();
 }
@@ -806,6 +807,7 @@ function renderAppearanceSettings(){
  <div class="theme-tabbar" role="tablist" aria-label="${esc(t('themeSettings'))}">${[['view','appearanceView'],['colors','appearancePalette'],['effects','appearanceDecor']].map(([key,label])=>`<button class="theme-tab" id="appearanceTab-${key}" data-action="appearanceTab" data-value="${key}" role="tab" aria-controls="appearancePane-${key}" aria-selected="false" tabindex="-1">${esc(t(label))}</button>`).join('')}</div>
  <section class="theme-pane" id="appearancePane-view" role="tabpanel" aria-labelledby="appearanceTab-view">
  <div class="theme-control"><h3 class="theme-control-title">${esc(t('appearanceMode'))}</h3><div class="theme-modes">${[['system','modeDeviceShort','settings'],['light','modeLightShort','sun'],['dark','modeDarkShort','moon'],['custom','modeCustomShort','palette']].map(([value,label,icon])=>`<button class="theme-mode" data-action="appearanceMode" data-value="${value}" aria-pressed="${p.mode===value}">${uiIcon(icon)}<span>${esc(t(label))}</span></button>`).join('')}</div><p class="appearance-note" id="themeModeHint"></p></div>
+ <div class="theme-control"><button class="pill" data-action="forceMotion" aria-pressed="${read('bgau_force_motion')==='1'}">${state.lang==='ru'?'Анимации даже при системном уменьшении движения':'Play animations even with system reduced motion'}</button></div>
  <div class="theme-control"><h3 class="theme-control-title">${esc(t('cardDensity'))}</h3><div class="density-options">${[['comfortable','densityComfort'],['compact','densityCompact']].map(([value,label])=>`<button data-action="density" data-value="${value}" aria-pressed="${p.density===value}">${esc(t(label))}</button>`).join('')}</div></div>
  <div class="theme-control">${scale('fontSize','appearanceFont','textSize',100,130,5,'100%','130%')}</div>
  <div class="theme-control">${[['motion','motionLabel','motionDescription'],['glass','glassLabel','glassDescription'],['shadows','shadowsLabel','shadowsDescription']].map(([key,label,description])=>`<label class="appearance-toggle"><span><b>${esc(t(label))}</b><small>${esc(t(description))}</small></span><input type="checkbox" data-appearance="${key}" ${p[key]?'checked':''}></label>`).join('')}</div>
