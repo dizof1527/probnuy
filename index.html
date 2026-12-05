@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1f">
-<meta name="app-version" content="2026-12-05.2">
+<meta name="app-version" content="2026-12-05.3">
 <meta name="schedule-version" content="2026-11-24">
 <meta name="description" content="Расписание БашГАУ: все группы, подгруппы, актуальные недели и офлайн-доступ.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1054,6 +1054,23 @@ html[data-motion=off] html:not([data-motion-override]) .fx-ripple{display:none}
  .fx-ripple{display:none}
 }
 html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:coffee-sip 1.55s ease-in-out infinite}
+
+.coffee-mascot{--ceramic-light:#effff4;--ceramic-mid:#a4d8bf;--ceramic-dark:#477b69}
+.coffee-cup{background:linear-gradient(105deg,var(--ceramic-dark),var(--ceramic-light) 25%,var(--ceramic-mid) 56%,#74ac98 84%,var(--ceramic-dark));box-shadow:inset 4px -9px 16px #173a3566,0 8px 14px #0005}
+.coffee-cup::before{background:radial-gradient(ellipse at 42% 42%,#c18a61 8%,#8c593e 38%,#513427 58%,#b1cfb9 61%,#e0f7df 69%,#89a694 77%);box-shadow:inset 0 2px 3px #ffffff90}
+.coffee-cup::after{border-color:#9cceb7;box-shadow:inset -2px -2px 3px #386250,2px 2px 4px #0004}
+.coffee-eyes::after{content:'';position:absolute;left:34px;top:3px;width:3px;height:3px;border-radius:50%;background:#fff}
+.coffee-mouth::after{content:'';position:absolute;top:-2px;left:-15px;width:10px;height:5px;border-radius:50%;background:#e8a399;box-shadow:33px 0 #e8a399}
+.coffee-sip{box-shadow:inset -4px -4px 8px #723f3a90,5px 4px 10px #18232070}
+.coffee-sip::after{background:radial-gradient(ellipse at 36% 35%,#b27b53,#543426 72%)}
+.coffee-steam::before,.coffee-steam::after{content:'';position:absolute;top:5px;width:10px;height:20px;border-radius:50%;border-left:2px solid #e6ecdb70}
+.coffee-steam::before{left:-13px}.coffee-steam::after{left:10px}
+@media(prefers-reduced-motion:no-preference){
+ .coffee-mascot[data-motion=on] .coffee-cup{animation:coffee-bob 1.55s ease-in-out infinite}
+ .coffee-mascot[data-motion=on] .coffee-mouth{animation:coffee-mouth-sip 1.55s ease-in-out infinite}
+}
+@keyframes coffee-bob{50%{transform:translateY(-3px) rotateY(-7deg) rotate(2deg)}}
+@keyframes coffee-mouth-sip{30%,54%{height:11px;width:10px;border-radius:50%}}
 </style>
 </head>
 <body>
