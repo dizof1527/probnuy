@@ -194,7 +194,7 @@
     banner.hidden=false;
     banner.querySelector('strong').textContent='Офлайн · сохранённое расписание';
     banner.querySelector('a').hidden=true;
-    await loadScript('./timetable.js?v=2026-12-06.13');
+    await loadScript('./timetable.js?v=2026-12-06.14');
     if(activeUser!==session.user.id)return false;
     revealTimetable();
     window.addEventListener('online',()=>location.reload(),{once:true});
@@ -302,7 +302,7 @@
       window.bgauTimetablePayload=data.schedule;
       showProgress(.76);
       stage = 'интерфейс расписания';
-      await loadScript('./timetable.js?v=2026-12-06.13');
+      await loadScript('./timetable.js?v=2026-12-06.14');
       if(!document.getElementById('appTitle').textContent)throw new Error('Timetable did not render');
       showProgress(1);
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
