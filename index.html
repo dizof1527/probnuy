@@ -1035,12 +1035,27 @@ html[data-motion=off] html:not([data-motion-override]) .fx-ripple{display:none}
  .fx-ripple{display:none}
 }
 
-.coffee-mascot{--ceramic-light:#effff4;--ceramic-mid:#a4d8bf;--ceramic-dark:#477b69}
-.coffee-cup{background:linear-gradient(105deg,var(--ceramic-dark),var(--ceramic-light) 25%,var(--ceramic-mid) 56%,#74ac98 84%,var(--ceramic-dark));box-shadow:inset 4px -9px 16px #173a3566,0 8px 14px #0005}
-.coffee-cup::before{background:radial-gradient(ellipse at 42% 42%,#c18a61 8%,#8c593e 38%,#513427 58%,#b1cfb9 61%,#e0f7df 69%,#89a694 77%);box-shadow:inset 0 2px 3px #ffffff90}
-.coffee-cup::after{border-color:#9cceb7;box-shadow:inset -2px -2px 3px #386250,2px 2px 4px #0004}
+.coffee-cup{
+ width:96px;height:80px;border-radius:11px 11px 29px 29px / 8px 8px 19px 19px;
+ background:
+  repeating-linear-gradient(90deg,#502b6417 0 1px,#fff2 2px 3px,transparent 4px 8px) left bottom / 100% 32% no-repeat,
+  radial-gradient(ellipse at 29% 27%,#fff8ff 0,transparent 46%),
+  linear-gradient(98deg,#9e7bc0,#e6cff8 29%,#c9a6e8 65%,#8d6aaf);
+ box-shadow:inset 0 -7px 10px #50346652,0 8px 14px #0005;
+}
+.coffee-cup::before{
+ inset:-10px 0 auto;height:22px;border:2px solid #e6cef7;
+ background:radial-gradient(ellipse at 42% 60%,#a36b47 8%,#754930 54%,#463026 73%);
+ box-shadow:inset 0 3px 4px #251712b0,0 1px 2px #79599575;
+}
+.coffee-cup::after{
+ left:89px;top:17px;width:29px;height:38px;border:7px solid #b691d8;
+ border-left:3px solid #b691d8;border-radius:45% 55% 55% 45%;
+ box-shadow:inset -2px -2px 3px #52366a75,2px 2px 4px #0004;
+}
+.coffee-eyes{background:radial-gradient(circle at 34% 26%,#fff 13%,#372744 18%);box-shadow:31px 0 #372744}
 .coffee-eyes::after{content:'';position:absolute;left:34px;top:3px;width:3px;height:3px;border-radius:50%;background:#fff}
-.coffee-mouth::after{content:'';position:absolute;top:-2px;left:-15px;width:10px;height:5px;border-radius:50%;background:#e8a399;box-shadow:33px 0 #e8a399}
+.coffee-mouth{background:#52335e}
 .coffee-steam::before,.coffee-steam::after{content:'';position:absolute;top:5px;width:10px;height:20px;border-radius:50%;border-left:2px solid #e6ecdb70}
 .coffee-steam::before{left:-13px}.coffee-steam::after{left:10px}
 /* =====================================================================
