@@ -165,11 +165,11 @@
       const {data:{session},error:sessionError}=await client.auth.getSession();
       if(sessionError)throw sessionError;
       if(!session){goToAccount();return}
-      const {data:isActive}=await client.rpc('bgau_session_is_active');
+      const [{data:isActive},userRole]=await Promise.all([
+        client.rpc('bgau_session_is_active'),cloud.readRole(session.user.id)
+      ]);
       if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
-      const userRole=await cloud.readRole(session.user.id);
-      const owner=userRole==='admin' && (await client.rpc('bgau_site_owner_access')).data===true;
-      window.bgauCoffeePreview=owner;
+
       if(userRole==='teacher'){
         activeUser=session.user.id;
         teacherMode=true;
@@ -180,10 +180,17 @@
       const {data:access,error:accessError}=await client.rpc('bgau_access_status');
       if(accessError)throw accessError;
       if(access!=='ready'){goToAccount(access);return}
-      const {data:personal}=await client.rpc('bgau_personal_timetable_menu');
+      const [{data,error},{data:personal},cards,layoutAccess,ownerResult]=await Promise.all([
+        client.rpc('bgau_read_timetable'),
+        client.rpc('bgau_personal_timetable_menu'),
+        client.rpc('bgau_member_cards',{ids:[session.user.id]}),
+        client.rpc('bgau_has_schedule_layout_access'),
+        userRole==='admin' ? client.rpc('bgau_site_owner_access') : null
+      ]);
+      const owner=ownerResult?.data===true;
+      window.bgauCoffeePreview=owner;
       const entries = Array.isArray(personal) ? personal : [];
       const entry = entries.find(item => item.owner_id === session.user.id);
-      const {data,error}=await client.rpc('bgau_read_timetable');
       if(error)throw error;
       if(!data?.schedule?.groups)throw new Error('Timetable unavailable');
       activeUser=session.user.id;
@@ -201,10 +208,6 @@
       }
       const params=new URLSearchParams(location.search);
       const preview=params.get('preview');
-      const [cards,layoutAccess]=await Promise.all([
-        client.rpc('bgau_member_cards',{ids:[session.user.id]}),
-        client.rpc('bgau_has_schedule_layout_access')
-      ]);
       const curatorGroup=cards.data?.[0]?.curator_group;
       if(curatorGroup && Object.hasOwn(data.schedule.groups,curatorGroup)){
         window.bgauCuratorGroup=curatorGroup;
@@ -245,10 +248,11 @@
       }
       if(activeUser!==session.user.id)return;
       window.bgauTimetablePayload=data.schedule;
-      await loadScript('./timetable.js?v=2026-12-06.7');
+      await loadScript('./timetable.js?v=2026-12-06.8');
+      if(!document.getElementById('appTitle').textContent)throw new Error('Timetable did not render');
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
       if(coffee.dataset.motion==='on'){
-        const remaining=1700-(performance.now()-coffeeShownAt);
+        const remaining=650-(performance.now()-coffeeShownAt);
         if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining));
       }
       if(activeUser!==session.user.id)return;
@@ -256,7 +260,7 @@
       document.getElementById('appShell').hidden=false;
       document.getElementById('footer').hidden=false;
       if(personalLoaded && !window.bgauStudentPreview && !window.bgauSandbox)void showWallpapers(session.user.id).catch(()=>{});
-      await loadScript('./schedule-cloud.js');
+      void loadScript('./schedule-cloud.js').catch(()=>{});
     } catch {
       document.getElementById('coffeeMascot').hidden=true;
       status.textContent='Не удалось проверить доступ к расписанию. Проверьте интернет и обновите страницу.';
