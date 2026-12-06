@@ -839,3 +839,16 @@ body.acct .card-front::before, body.acct .card-back::before {
 body.acct .card-front::after, body.acct .card-back::after {
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent), transparent 68%);
 }
+
+@media (max-width: 700px) {
+  body.acct .settings-grid,
+  body.acct fieldset.profile-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  body.acct .settings-grid > *,
+  body.acct .profile-fields > * { min-width: 0; }
+  body.acct .profile-fields > :not(legend) { grid-column: 1; }
+  body.acct .course-options button { white-space: nowrap; }
+  body.acct #profileSave { justify-self: stretch; }
+}
