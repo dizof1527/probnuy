@@ -692,7 +692,9 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-06.12';
+const APP_RELEASE='2026-12-06.13';
+const SITE_UPDATE_DATE='2026-12-06';
+const SITE_UPDATE_LABELS={"ru":"Дата обновления сайта","en":"Site update date","fr":"Date de mise à jour du site","es":"Fecha de actualización del sitio","pt":"Data de atualização do site"};
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};
@@ -894,13 +896,14 @@ function releaseNotesMarkup(){
     "O registo e as definições do perfil usam as cores do tema selecionado."
   ]
 };
- const days=[['2026-12-06',decemberNotes[state.lang]||decemberNotes.ru],['2026-11-24',items.slice(0,3)],['2026-11-23',items.slice(3)]];
+ const androidNote={"ru":"В меню сайта доступно приложение «БашГАУ» для Android. Его можно скачать и установить отдельно.","en":"The BashGAU Android app is available to download and install from the site menu.","fr":"L’application Android BashGAU est disponible dans le menu du site pour téléchargement et installation.","es":"La aplicación de BashGAU para Android se puede descargar e instalar desde el menú del sitio.","pt":"A aplicação BashGAU para Android pode ser descarregada e instalada a partir do menu do site."};
+ const days=[[SITE_UPDATE_DATE,[...(decemberNotes[state.lang]||decemberNotes.ru),androidNote[state.lang]||androidNote.ru]],['2026-11-24',items.slice(0,3)],['2026-11-23',items.slice(3)]];
  return `<section class="release-notes"><h3>${esc(heading)}</h3>${days.map(([date,lines])=>`<h4><time datetime="${date}">${esc(dateFormat.format(new Date(date)))}</time></h4><ul>${lines.map(line=>`<li>${esc(line)}</li>`).join('')}</ul>`).join('')}</section>`;
 }
 function renderFreshness(){
  $('modalTitle').textContent=t('freshnessTitle');
  const checked=state.publicationCheckedAt?new Intl.DateTimeFormat(LOCALES[state.lang],{dateStyle:'medium',timeStyle:'short',timeZone:UFATZ}).format(new Date(state.publicationCheckedAt))+' · '+clockLabel():t('notYetChecked');
- $('modalBody').innerHTML=`<div class="freshness-hero" data-freshness="${publicationStatus()}">${uiIcon('verified')}<div><strong role="status">${esc(t(publicationStatusKey()))}</strong><p>${esc(t('dataAsOf',{date:releaseDate()}))}</p></div></div><dl class="freshness-facts">${[['freshnessSourceLabel',t('freshnessSource')],['freshnessPublished',releaseDate()],['freshnessLastCheck',checked],['freshnessAppVersion',APP_RELEASE]].map(([key,value])=>`<div><dt>${esc(t(key))}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>${releaseNotesMarkup()}<p class="appearance-note">${esc(t('freshnessExplanation'))}</p>${location.protocol==='file:'?`<p class="appearance-note">${esc(t('checkFileHint'))}</p>`:`<button class="primary freshness-check" data-action="${publicationStatus()==='new'?'reloadVersion':'checkFreshness'}" ${versionChecking||navigator.onLine===false?'disabled':''}>${uiIcon('refresh')}<span>${esc(t(publicationStatus()==='new'?'newVersionReady':versionChecking?'checkChecking':'checkNow'))}</span></button>`}<button class="report-issue" data-action="reportIssue">${uiIcon('flag')}${esc(t('reportIssue'))}</button>`;
+ $('modalBody').innerHTML=`<div class="freshness-hero" data-freshness="${publicationStatus()}">${uiIcon('verified')}<div><strong role="status">${esc(t(publicationStatusKey()))}</strong><p>${esc(t('dataAsOf',{date:releaseDate()}))}</p></div></div><dl class="freshness-facts">${[['freshnessSourceLabel',t('freshnessSource')],['freshnessPublished',releaseDate()],['freshnessLastCheck',checked],['freshnessAppVersion',APP_RELEASE]].map(([key,value])=>`<div><dt>${esc(t(key))}</dt><dd>${esc(value)}</dd></div>`).join('')}<div><dt>${esc(SITE_UPDATE_LABELS[state.lang]||SITE_UPDATE_LABELS.ru)}</dt><dd>${esc(new Intl.DateTimeFormat(LOCALES[state.lang],{dateStyle:'long',timeZone:'UTC'}).format(new Date(SITE_UPDATE_DATE)))}</dd></div></dl>${releaseNotesMarkup()}<p class="appearance-note">${esc(t('freshnessExplanation'))}</p>${location.protocol==='file:'?`<p class="appearance-note">${esc(t('checkFileHint'))}</p>`:`<button class="primary freshness-check" data-action="${publicationStatus()==='new'?'reloadVersion':'checkFreshness'}" ${versionChecking||navigator.onLine===false?'disabled':''}>${uiIcon('refresh')}<span>${esc(t(publicationStatus()==='new'?'newVersionReady':versionChecking?'checkChecking':'checkNow'))}</span></button>`}<button class="report-issue" data-action="reportIssue">${uiIcon('flag')}${esc(t('reportIssue'))}</button>`;
 }
 
 const REPORT_TYPES=['issueTime','issueRoom','issueSubgroup','issueTeacher','issueMissing','issueOther'];
