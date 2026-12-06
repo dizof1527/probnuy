@@ -153,6 +153,8 @@
   }
 
   const coffee=document.getElementById('coffeeMascot');
+  const gate=document.getElementById('timetableGate');
+  const showProgress=value=>gate.style.setProperty('--gate-progress',value);
   const coffeeShownAt=performance.now();
   try{document.documentElement.toggleAttribute('data-motion-override',localStorage.getItem('bgau_force_motion')==='1')}catch{}
   try{
@@ -196,6 +198,7 @@
       const {data:access,error:accessError}=await startupRpc('bgau_access_status');
       if(accessError)throw accessError;
       if(access!=='ready'){goToAccount(access);return}
+      showProgress(.42);
       stage = 'данные расписания';
       const [{data,error},{data:personal},cards,layoutAccess,ownerResult]=await Promise.all([
         startupRpc('bgau_read_timetable'),
@@ -265,9 +268,11 @@
       }
       if(activeUser!==session.user.id)return;
       window.bgauTimetablePayload=data.schedule;
+      showProgress(.76);
       stage = 'интерфейс расписания';
-      await loadScript('./timetable.js?v=2026-12-06.9');
+      await loadScript('./timetable.js?v=2026-12-06.10');
       if(!document.getElementById('appTitle').textContent)throw new Error('Timetable did not render');
+      showProgress(1);
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
       if(coffee.dataset.motion==='on'){
         const remaining=650-(performance.now()-coffeeShownAt);
