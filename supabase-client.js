@@ -13,6 +13,10 @@
     return data?.role || 'student';
   }
 
+  const offlineKey='bgau_offline_timetable_v1';
+  function clearOfflineTimetable(){
+    try{localStorage.removeItem(offlineKey)}catch{}
+  }
   let present=false;
   function heartbeat(){if(present && !document.hidden)void client.rpc('bgau_heartbeat').then(()=>{});}
   setInterval(heartbeat,45000);
@@ -20,6 +24,7 @@
   let visitTimer;
   client.auth.onAuthStateChange((event, session) => {
     if (!['INITIAL_SESSION','SIGNED_IN','SIGNED_OUT'].includes(event)) return;
+    if(event==='SIGNED_OUT')clearOfflineTimetable();
     present=!!session;
     clearTimeout(visitTimer);
     if (session) visitTimer=setTimeout(async () => {
@@ -48,5 +53,5 @@
     setInterval(refresh,60000);
   }
 
-  window.bgauCloud = { client, readRole, showDailyTraffic };
+  window.bgauCloud = { client, readRole, showDailyTraffic, offlineKey, clearOfflineTimetable };
 })();

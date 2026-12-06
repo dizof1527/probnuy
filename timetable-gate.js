@@ -177,10 +177,39 @@
     }
   }
 
+  function revealTimetable(){
+    gate.hidden=true;
+    document.getElementById('appShell').hidden=false;
+    document.getElementById('footer').hidden=false;
+  }
+
+  async function openOfflineTimetable(session){
+    let snapshot;
+    try{snapshot=JSON.parse(localStorage.getItem(cloud.offlineKey))}catch{}
+    if(!snapshot?.schedule?.groups || snapshot.userId!==session.user.id)return false;
+    activeUser=session.user.id;
+    window.bgauTimetablePayload=snapshot.schedule;
+    window.bgauOfflineTimetable=true;
+    const banner=document.getElementById('modeBanner');
+    banner.hidden=false;
+    banner.querySelector('strong').textContent='Офлайн · сохранённое расписание';
+    banner.querySelector('a').hidden=true;
+    await loadScript('./timetable.js?v=2026-12-06.11');
+    if(activeUser!==session.user.id)return false;
+    revealTimetable();
+    window.addEventListener('online',()=>location.reload(),{once:true});
+    return true;
+  }
+
   async function bootstrap() {
     let stage = 'аккаунт';
     try {
       const {data:{session},error:sessionError}=await client.auth.getSession();
+      if(navigator.onLine===false){
+        if(!sessionError&&session&&await openOfflineTimetable(session))return;
+        stage='сохранённое расписание. Для первого входа или обновления сессии подключитесь к интернету';
+        throw new Error('Offline timetable unavailable');
+      }
       if(sessionError)throw sessionError;
       if(!session){goToAccount();return}
       const [{data:isActive},userRole]=await Promise.all([
@@ -197,7 +226,7 @@
       }
       const {data:access,error:accessError}=await startupRpc('bgau_access_status');
       if(accessError)throw accessError;
-      if(access!=='ready'){goToAccount(access);return}
+      if(access!=='ready'){cloud.clearOfflineTimetable();goToAccount(access);return}
       showProgress(.42);
       stage = 'данные расписания';
       const [{data,error},{data:personal},cards,layoutAccess,ownerResult]=await Promise.all([
@@ -216,6 +245,9 @@
       activeUser=session.user.id;
       void showOwnAvatar(document.getElementById('accountShortcut'),session.user.id);
       useProfilePreferences(session.user,data.preferences,data.schedule.groups);
+      try{
+        localStorage.setItem(cloud.offlineKey,JSON.stringify({userId:session.user.id,schedule:data.schedule}));
+      }catch{ /* Storage can be full or disabled. */ }
       if (entry) {
         const {data:sheet,error:sheetError}=await startupRpc('bgau_read_personal_timetable',{p_owner_id:entry.owner_id});
         if(activeUser!==session.user.id)return;
@@ -270,7 +302,7 @@
       window.bgauTimetablePayload=data.schedule;
       showProgress(.76);
       stage = 'интерфейс расписания';
-      await loadScript('./timetable.js?v=2026-12-06.10');
+      await loadScript('./timetable.js?v=2026-12-06.11');
       if(!document.getElementById('appTitle').textContent)throw new Error('Timetable did not render');
       showProgress(1);
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
@@ -279,9 +311,7 @@
         if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining));
       }
       if(activeUser!==session.user.id)return;
-      document.getElementById('timetableGate').hidden=true;
-      document.getElementById('appShell').hidden=false;
-      document.getElementById('footer').hidden=false;
+      revealTimetable();
       if(personalLoaded && !window.bgauStudentPreview && !window.bgauSandbox)void showWallpapers(session.user.id).catch(()=>{});
       void loadScript('./schedule-cloud.js').catch(()=>{});
     } catch(error) {
@@ -303,7 +333,7 @@
       }
       if(teacherMode)return;
       const {data,error}=await client.rpc('bgau_access_status');
-      if(!error&&data!=='ready'){concealWorkspace();goToAccount(data);return}
+      if(!error&&data!=='ready'){cloud.clearOfflineTimetable();concealWorkspace();goToAccount(data);return}
       if(personalLoaded){
         const {data:entries,error:menuError}=await client.rpc('bgau_personal_timetable_menu');
         if(!menuError&&!entries?.some(entry=>entry.owner_id===personalOwner)){
