@@ -270,13 +270,11 @@ function renderModal(){if(!state.modal)return;const body=$('modalBody'),title=$(
   const mascot=$('coffeeMascot').cloneNode(true);
   mascot.removeAttribute('id');mascot.hidden=false;delete mascot.dataset.motion;
   const play=document.createElement('button');play.type='button';play.className='primary';play.textContent='Проиграть глоток';
+  play.disabled=reducedMotion();
   play.onclick=()=>{
-   const sip=mascot.querySelector('.coffee-sip');
-   sip.getAnimations().forEach(animation=>animation.cancel());
-   const resting={transform:'none'};
-   const drinking={transform:'translate3d(57px,-6px,23px) rotate(24deg)'};
-   sip.animate([{...resting,offset:0},{...drinking,offset:.34},{...drinking,offset:.58},resting],
-    {duration:1550,easing:'ease-in-out'});
+   mascot.classList.remove('is-sipping');
+   void mascot.offsetWidth;
+   mascot.classList.add('is-sipping');
   };
   body.replaceChildren(mascot,play);
   if(!reducedMotion())play.onclick();
@@ -677,7 +675,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-06.1';
+const APP_RELEASE='2026-12-06.2';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};

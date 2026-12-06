@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1f">
-<meta name="app-version" content="2026-12-06.1">
+<meta name="app-version" content="2026-12-06.2">
 <meta name="schedule-version" content="2026-11-24">
 <meta name="description" content="Расписание БашГАУ: все группы, подгруппы, актуальные недели и офлайн-доступ.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -798,15 +798,7 @@ html[data-motion=off] .card,html[data-motion=off] .detail,html[data-motion=off] 
 .coffee-cup::after{content:'';position:absolute;left:86px;top:22px;width:23px;height:34px;border:8px solid #97c4b5;border-left:0;border-radius:0 45% 50% 0}
 .coffee-eyes{position:absolute;top:29px;left:23px;width:12px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 27%,white 14%,#203334 17%);box-shadow:31px 0 #203334}
 .coffee-mouth{position:absolute;top:53px;left:39px;width:15px;height:8px;background:#364b48;border-radius:0 0 90% 90%}
-.coffee-sip{position:absolute;left:0;top:92px;width:31px;height:28px;border-radius:8% 8% 44% 44%;background:linear-gradient(105deg,#865237,#e7ad77 45%,#975533);box-shadow:5px 4px 10px #18232070;transform-origin:75% 30%}
-.coffee-sip::after{content:'';position:absolute;inset:-4px 1px auto;height:10px;border-radius:50%;background:#4b2d24;border:2px solid #edba92}
 .coffee-steam{position:absolute;top:10px;left:72px;width:12px;height:24px;border-radius:50%;border-left:3px solid #e6ecdb90;filter:blur(.5px)}
-@media(prefers-reduced-motion:no-preference){
- .coffee-mascot[data-motion=on] .coffee-sip{animation:coffee-sip 1.55s ease-in-out infinite}
- .coffee-mascot[data-motion=on] .coffee-eyes{animation:coffee-blink 1.55s infinite}
- .coffee-mascot[data-motion=on] .coffee-steam{animation:coffee-steam 1.55s ease-out infinite}
-}
-@keyframes coffee-sip{0%,18%,80%,100%{transform:translate3d(0,0,0)}30%,54%{transform:translate3d(57px,-6px,23px) rotate(24deg)}}
 @keyframes coffee-blink{0%,42%,58%,100%{transform:scaleY(1)}49%,53%{transform:scaleY(.12)}}
 @keyframes coffee-steam{from{transform:translateY(8px);opacity:0}40%{opacity:1}to{transform:translateY(-13px);opacity:0}}
 
@@ -1041,7 +1033,6 @@ html[data-motion=off] html:not([data-motion-override]) .fx-ripple{display:none}
  .card,.icon,.choice,.nav-item,.day-nav button{transform:none!important}
  .fx-ripple{display:none}
 }
-html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:coffee-sip 1.55s ease-in-out infinite}
 
 .coffee-mascot{--ceramic-light:#effff4;--ceramic-mid:#a4d8bf;--ceramic-dark:#477b69}
 .coffee-cup{background:linear-gradient(105deg,var(--ceramic-dark),var(--ceramic-light) 25%,var(--ceramic-mid) 56%,#74ac98 84%,var(--ceramic-dark));box-shadow:inset 4px -9px 16px #173a3566,0 8px 14px #0005}
@@ -1049,8 +1040,6 @@ html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:
 .coffee-cup::after{border-color:#9cceb7;box-shadow:inset -2px -2px 3px #386250,2px 2px 4px #0004}
 .coffee-eyes::after{content:'';position:absolute;left:34px;top:3px;width:3px;height:3px;border-radius:50%;background:#fff}
 .coffee-mouth::after{content:'';position:absolute;top:-2px;left:-15px;width:10px;height:5px;border-radius:50%;background:#e8a399;box-shadow:33px 0 #e8a399}
-.coffee-sip{box-shadow:inset -4px -4px 8px #723f3a90,5px 4px 10px #18232070}
-.coffee-sip::after{background:radial-gradient(ellipse at 36% 35%,#b27b53,#543426 72%)}
 .coffee-steam::before,.coffee-steam::after{content:'';position:absolute;top:5px;width:10px;height:20px;border-radius:50%;border-left:2px solid #e6ecdb70}
 .coffee-steam::before{left:-13px}.coffee-steam::after{left:10px}
 /* =====================================================================
@@ -1075,6 +1064,20 @@ html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:
 .timetable-gate:has(.coffee-mascot[hidden]) .gate-bar{display:none}
 
 /* Сцена с кружкой */
+/* The travelling cup has a fitted lid and stays upright during the sip. */
+.coffee-sip{position:absolute;z-index:2;left:8px;top:111px;width:26px;height:29px;
+ border-radius:4px 4px 9px 9px;background:linear-gradient(100deg,#754438,#d49670 42%,#9f5b48);
+ box-shadow:inset 0 -7px 8px #552a3e55,0 6px 12px #0f17235c;
+ transform-origin:center bottom}
+.coffee-sip::after{content:'';position:absolute;z-index:1;inset:-3px -2px auto;height:7px;
+ border-radius:7px;background:linear-gradient(#ffebce,#caa685);box-shadow:0 2px 3px #4e32266b}
+.coffee-sip::before{content:'';position:absolute;bottom:calc(100% - 1px);left:14px;width:4px;height:22px;
+ border-radius:4px 4px 0 0;background:linear-gradient(90deg,#cf8c69,#fff0cf 65%,#c2805f);
+ transform:rotate(21deg);transform-origin:bottom}
+.coffee-mascot[data-motion=on] .coffee-sip,.coffee-mascot.is-sipping .coffee-sip{animation:gate-sip 1.65s both}
+.coffee-mascot[data-motion=on] .coffee-cup,.coffee-mascot.is-sipping .coffee-cup{animation:gate-cup 1.65s both}
+.coffee-mascot[data-motion=on] .coffee-mouth,.coffee-mascot.is-sipping .coffee-mouth{animation:gate-mouth 1.65s both}
+
 .coffee-mascot{scale:1.3;margin:62px auto 98px}
 .coffee-aura{position:absolute;left:50%;top:52%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;pointer-events:none;
  background:radial-gradient(circle,color-mix(in srgb,var(--a) 34%,transparent),transparent 62%)}
@@ -1091,18 +1094,14 @@ html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:
 .coffee-spark.sp1{left:132px;top:40px}.coffee-spark.sp2{left:140px;top:92px;width:9px;height:9px}.coffee-spark.sp3{left:20px;top:34px;width:10px;height:10px}
 
 @media(prefers-reduced-motion:no-preference){
- .gate-card>*{animation:gate-rise .85s var(--expo) backwards}
- .gate-card>.coffee-mascot{animation:gate-pop 1s var(--spring) backwards}
- .gate-card>h1{animation-delay:.12s}.gate-card>p{animation-delay:.2s}.gate-card>.gate-bar{animation-delay:.28s}.gate-card>a{animation-delay:.4s}
+ .gate-card>:not(.coffee-mascot){animation:gate-rise .85s var(--expo) backwards}
+  .gate-card>h1{animation-delay:.12s}.gate-card>p{animation-delay:.2s}.gate-card>.gate-bar{animation-delay:.28s}.gate-card>a{animation-delay:.4s}
  .timetable-gate:not(:has(.coffee-mascot[hidden])) h1{animation:gate-shine 3s linear infinite}
  .gate-bar i{animation:gate-bar 1.3s ease-in-out infinite}
  html .timetable-gate .coffee-mascot[data-motion=on] .coffee-aura{animation:gate-aura 3.6s ease-in-out infinite}
  html .timetable-gate .coffee-mascot[data-motion=on] .coffee-ring{animation:gate-spin 1.7s linear infinite}
  html .timetable-gate .coffee-mascot[data-motion=on] .coffee-shadow{animation:gate-shadow 3.6s ease-in-out infinite}
- html .timetable-gate .coffee-mascot[data-motion=on] .coffee-cup{animation:gate-cup 3.6s ease-in-out infinite}
- html .timetable-gate .coffee-mascot[data-motion=on] .coffee-sip{animation:gate-sip 3.6s ease-in-out infinite}
  html .timetable-gate .coffee-mascot[data-motion=on] .coffee-eyes{animation:gate-eyes 3.6s ease-in-out infinite}
- html .timetable-gate .coffee-mascot[data-motion=on] .coffee-mouth{animation:gate-mouth 3.6s ease-in-out infinite}
  html .timetable-gate .coffee-mascot[data-motion=on] .coffee-steam{animation:gate-steam 2.8s ease-out infinite}
  html .timetable-gate .coffee-mascot[data-motion=on] .coffee-steam.s2{animation-delay:.9s}
  html .timetable-gate .coffee-mascot[data-motion=on] .coffee-steam.s3{animation-delay:1.7s}
@@ -1111,7 +1110,6 @@ html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:
  html .timetable-gate .coffee-mascot[data-motion=on] .coffee-spark.sp3{animation-delay:.28s}
 }
 @keyframes gate-rise{from{opacity:0;transform:translate3d(0,22px,0);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
-@keyframes gate-pop{0%{opacity:0;transform:scale(.55) translateY(30px)}60%{opacity:1}100%{transform:none}}
 @keyframes gate-shine{to{background-position:-160% 0}}
 @keyframes gate-bar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 @keyframes gate-spin{to{transform:rotate(360deg)}}
@@ -1125,15 +1123,14 @@ html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:
  52%{transform:translateY(-3px) rotateY(-14deg)}
  72%{transform:translateY(-1px) rotateY(-11deg)}}
 @keyframes gate-sip{
- 0%,10%{transform:translate3d(0,0,0) rotate(0)}
- 28%{transform:translate3d(61px,-8px,23px) rotate(18deg)}
- 34%,56%{transform:translate3d(57px,-6px,23px) rotate(32deg)}
- 74%,100%{transform:translate3d(0,0,0) rotate(0)}}
+ 0%,8%,100%{transform:translate(0,0) rotate(-5deg);animation-timing-function:cubic-bezier(.44,.07,.2,1)}
+ 36%,60%{transform:translate(50px,5px);animation-timing-function:cubic-bezier(.4,0,.24,1)}
+}
 @keyframes gate-eyes{
  0%,6%{transform:translate(0,0) scaleY(1)}7.5%{transform:translate(0,0) scaleY(.1)}9%,16%{transform:translate(0,0) scaleY(1)}
  22%,30%{transform:translate(4px,1px) scaleY(1)}34%,54%{transform:translate(4px,1px) scaleY(.3)}58%,80%{transform:translate(0,0) scaleY(1)}
  83%{transform:translate(0,0) scaleY(.1)}86%,100%{transform:translate(0,0) scaleY(1)}}
-@keyframes gate-mouth{0%,28%,60%,100%{transform:scale(1)}36%,52%{transform:scale(.6,1.7) translateY(2px)}}
+@keyframes gate-mouth{0%,30%,68%,100%{transform:scale(1)}38%,60%{transform:scale(.75,1.35) translateY(3px)}}
 @keyframes gate-steam{0%{transform:translate(0,12px) scale(.6);opacity:0}30%{opacity:.8}100%{transform:translate(var(--sx),-38px) scale(1.4,1.7);opacity:0}}
 @keyframes gate-spark{0%,32%{opacity:0;transform:scale(0) rotate(0)}42%{opacity:1;transform:scale(1.35) rotate(35deg)}58%{opacity:0;transform:scale(.4) translateY(-12px) rotate(100deg)}100%{opacity:0}}
 
@@ -1161,7 +1158,7 @@ html[data-motion=off] .private-wallpaper img:first-child{opacity:1}
 </head>
 <body>
 <canvas id="backgroundEffects" class="background-effects" aria-hidden="true" hidden></canvas>
-<main id="timetableGate" class="timetable-gate"><div class="gate-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="gate-card"><div id="coffeeMascot" class="coffee-mascot" aria-hidden="true" data-motion="on"><div class="coffee-aura"></div><div class="coffee-ring"></div><div class="coffee-shadow"></div><div class="coffee-steam"></div><div class="coffee-steam s2"></div><div class="coffee-steam s3"></div><div class="coffee-cup"><div class="coffee-eyes"></div><div class="coffee-cheeks"></div><div class="coffee-mouth"></div></div><div class="coffee-sip"></div><i class="coffee-spark sp1"></i><i class="coffee-spark sp2"></i><i class="coffee-spark sp3"></i></div><h1>Расписание БашГАУ</h1><p id="gateStatus" role="status">Проверяем доступ…</p><div class="gate-bar" aria-hidden="true"><i></i></div><a href="./account.html?next=schedule">Перейти к аккаунту</a></div></main>
+<main id="timetableGate" class="timetable-gate"><div class="gate-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="gate-card"><div id="coffeeMascot" class="coffee-mascot" aria-hidden="true" data-motion="off"><div class="coffee-aura"></div><div class="coffee-ring"></div><div class="coffee-shadow"></div><div class="coffee-steam"></div><div class="coffee-steam s2"></div><div class="coffee-steam s3"></div><div class="coffee-cup"><div class="coffee-eyes"></div><div class="coffee-cheeks"></div><div class="coffee-mouth"></div></div><div class="coffee-sip"></div><i class="coffee-spark sp1"></i><i class="coffee-spark sp2"></i><i class="coffee-spark sp3"></i></div><h1>Расписание БашГАУ</h1><p id="gateStatus" role="status">Проверяем доступ…</p><div class="gate-bar" aria-hidden="true"><i></i></div><a href="./account.html?next=schedule">Перейти к аккаунту</a></div></main>
 <div class="app-shell" id="appShell" hidden>
   <aside class="sidebar">
     <div class="brand"><div class="logo"><span id="brandFallback">🌾</span><img class="brand-icon" id="brandIcon" alt="" hidden></div><div><div class="brand-wordmark">БашГАУ<span class="brand-subtitle" data-i18n="studentSpace"></span></div></div></div>

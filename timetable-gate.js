@@ -156,7 +156,8 @@
   const coffeeShownAt=performance.now();
   try{document.documentElement.toggleAttribute('data-motion-override',localStorage.getItem('bgau_force_motion')==='1')}catch{}
   try{
-    if(JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion===false)coffee.dataset.motion='off';
+    const motion=JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion!==false;
+    coffee.dataset.motion=motion && (document.documentElement.hasAttribute('data-motion-override') || !matchMedia('(prefers-reduced-motion: reduce)').matches)?'on':'off';
   }catch{}
 
   async function bootstrap() {
@@ -246,8 +247,8 @@
       window.bgauTimetablePayload=data.schedule;
       await loadScript('./timetable.js');
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
-      if(coffee.dataset.motion==='on' && (document.documentElement.hasAttribute('data-motion-override') || !matchMedia('(prefers-reduced-motion: reduce)').matches)){
-        const remaining=1050-(performance.now()-coffeeShownAt);
+      if(coffee.dataset.motion==='on'){
+        const remaining=1700-(performance.now()-coffeeShownAt);
         if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining));
       }
       if(activeUser!==session.user.id)return;
