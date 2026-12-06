@@ -160,13 +160,29 @@
     coffee.dataset.motion=motion && (document.documentElement.hasAttribute('data-motion-override') || !matchMedia('(prefers-reduced-motion: reduce)').matches)?'on':'off';
   }catch{}
 
+  const retry=document.getElementById('gateRetry');
+  retry.addEventListener('click',()=>location.reload());
+
+  async function startupRpc(name, args) {
+    for(let attempt=0;;attempt++){
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),8000);
+      try{
+        const result=await client.rpc(name,args).abortSignal(controller.signal);
+        const temporary=result.status===0||result.status>=500;
+        if(!result.error||!temporary||attempt===1||!navigator.onLine)return result;
+      }finally{clearTimeout(timer)}
+    }
+  }
+
   async function bootstrap() {
+    let stage = 'аккаунт';
     try {
       const {data:{session},error:sessionError}=await client.auth.getSession();
       if(sessionError)throw sessionError;
       if(!session){goToAccount();return}
       const [{data:isActive},userRole]=await Promise.all([
-        client.rpc('bgau_session_is_active'),cloud.readRole(session.user.id)
+        startupRpc('bgau_session_is_active'),cloud.readRole(session.user.id)
       ]);
       if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
 
@@ -177,15 +193,16 @@
         void showOwnAvatar(document.querySelector('#teacherWorkspace .account-shortcut'),session.user.id);
         return;
       }
-      const {data:access,error:accessError}=await client.rpc('bgau_access_status');
+      const {data:access,error:accessError}=await startupRpc('bgau_access_status');
       if(accessError)throw accessError;
       if(access!=='ready'){goToAccount(access);return}
+      stage = 'данные расписания';
       const [{data,error},{data:personal},cards,layoutAccess,ownerResult]=await Promise.all([
-        client.rpc('bgau_read_timetable'),
-        client.rpc('bgau_personal_timetable_menu'),
-        client.rpc('bgau_member_cards',{ids:[session.user.id]}),
-        client.rpc('bgau_has_schedule_layout_access'),
-        userRole==='admin' ? client.rpc('bgau_site_owner_access') : null
+        startupRpc('bgau_read_timetable'),
+        startupRpc('bgau_personal_timetable_menu'),
+        startupRpc('bgau_member_cards',{ids:[session.user.id]}),
+        startupRpc('bgau_has_schedule_layout_access'),
+        userRole==='admin' ? startupRpc('bgau_site_owner_access') : null
       ]);
       const owner=ownerResult?.data===true;
       window.bgauCoffeePreview=owner;
@@ -197,7 +214,7 @@
       void showOwnAvatar(document.getElementById('accountShortcut'),session.user.id);
       useProfilePreferences(session.user,data.preferences,data.schedule.groups);
       if (entry) {
-        const {data:sheet,error:sheetError}=await client.rpc('bgau_read_personal_timetable',{p_owner_id:entry.owner_id});
+        const {data:sheet,error:sheetError}=await startupRpc('bgau_read_personal_timetable',{p_owner_id:entry.owner_id});
         if(activeUser!==session.user.id)return;
         if (!sheetError && sheet && Array.isArray(sheet.common) && Array.isArray(sheet.odd) && Array.isArray(sheet.even)) {
           const key=addPersonalGroup(data.schedule,sheet);
@@ -248,7 +265,8 @@
       }
       if(activeUser!==session.user.id)return;
       window.bgauTimetablePayload=data.schedule;
-      await loadScript('./timetable.js?v=2026-12-06.8');
+      stage = 'интерфейс расписания';
+      await loadScript('./timetable.js?v=2026-12-06.9');
       if(!document.getElementById('appTitle').textContent)throw new Error('Timetable did not render');
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
       if(coffee.dataset.motion==='on'){
@@ -261,9 +279,11 @@
       document.getElementById('footer').hidden=false;
       if(personalLoaded && !window.bgauStudentPreview && !window.bgauSandbox)void showWallpapers(session.user.id).catch(()=>{});
       void loadScript('./schedule-cloud.js').catch(()=>{});
-    } catch {
-      document.getElementById('coffeeMascot').hidden=true;
-      status.textContent='Не удалось проверить доступ к расписанию. Проверьте интернет и обновите страницу.';
+    } catch(error) {
+      coffee.hidden=true;
+      status.textContent='Не удалось загрузить '+stage+'. Попробуйте ещё раз.';
+      retry.hidden=false;
+      console.warn('Timetable startup failed',stage,error?.code || error?.name);
     }
   }
 
