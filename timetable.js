@@ -182,8 +182,8 @@ function render(animate=false){
  $('curatorHome').hidden=!window.bgauCuratorGroup||!!window.bgauStudentPreview;
  if(!$('curatorHome').hidden)$('curatorHome').textContent='Моя группа · '+DATA.labels[window.bgauCuratorGroup];
  $('sandboxAdd').hidden=$('sandboxReminder').hidden=state.group!==window.bgauSandbox;
- $('coffeePreview').hidden=!window.bgauCoffeePreview || !!window.bgauStudentPreview;
- $('scheduleSpecialActions').hidden=$('curatorHome').hidden&&$('sandboxAdd').hidden&&$('coffeePreview').hidden;
+ $('bookPreview').hidden=!window.bgauBookPreview || !!window.bgauStudentPreview;
+ $('scheduleSpecialActions').hidden=$('curatorHome').hidden&&$('sandboxAdd').hidden&&$('bookPreview').hidden;
  document.body.classList.toggle('student-preview',!!window.bgauStudentPreview);
  document.body.classList.toggle('personal-view',inPersonalGroup());
  document.body.classList.toggle('has-personal-timetable',Boolean(DATA.personalGroup));
@@ -265,16 +265,16 @@ function closeModal(){
  $('modal').classList.add('is-closing');modalCloseTimer=setTimeout(finish,240);
 }
 function renderModal(){if(!state.modal)return;const body=$('modalBody'),title=$('modalTitle');$('modal').classList.toggle('teacher-schedule-modal',state.modal==='teacherSchedule');$('modal').classList.toggle('appearance-modal',['themes','accessibility'].includes(state.modal));$('appearanceEditorFooter')?.remove();
- if(state.modal==='coffee'){
-  title.textContent='Кофе';
-  const mascot=$('coffeeMascot').cloneNode(true);
+ if(state.modal==='book'){
+  title.textContent='Календарь';
+  const mascot=$('gateBook').cloneNode(true);
   mascot.removeAttribute('id');mascot.hidden=false;delete mascot.dataset.motion;
-  const play=document.createElement('button');play.type='button';play.className='primary';play.textContent='Проиграть глоток';
+  const play=document.createElement('button');play.type='button';play.className='primary';play.textContent='Открыть календарь';
   play.disabled=reducedMotion();
   play.onclick=()=>{
-   mascot.classList.remove('is-sipping');
+   mascot.classList.remove('is-opening');
    void mascot.offsetWidth;
-   mascot.classList.add('is-sipping');
+   mascot.classList.add('is-opening');
   };
   body.replaceChildren(mascot,play);
   if(!reducedMotion())play.onclick();
@@ -591,7 +591,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
   break;
  case 'curatorHome':selectGroup(window.bgauCuratorGroup);break;
  case 'sandboxAdd':window.bgauScheduleCloud?.addSandboxLesson();break;
- case 'coffeePreview':if(window.bgauCoffeePreview&&!window.bgauStudentPreview)openModal('coffee');break;
+ case 'bookPreview':if(window.bgauBookPreview&&!window.bgauStudentPreview)openModal('book');break;
  case 'sandboxReminder':openModal('tomorrow');break;
  case 'tomorrow':openModal('tomorrow');break;
  case 'eveningReminder':await toggleEveningReminder();break;
@@ -675,7 +675,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-06.2';
+const APP_RELEASE='2026-12-06.3';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};

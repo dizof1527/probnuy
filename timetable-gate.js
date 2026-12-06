@@ -152,12 +152,13 @@
     } catch { /* The profile icon is available while the photo loads. */ }
   }
 
-  const coffee=document.getElementById('coffeeMascot');
-  const coffeeShownAt=performance.now();
+  const book=document.getElementById('gateBook');
+  book.querySelector('[data-book-day]').textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Yekaterinburg',day:'numeric'}).format(new Date());
+  const bookShownAt=performance.now();
   try{document.documentElement.toggleAttribute('data-motion-override',localStorage.getItem('bgau_force_motion')==='1')}catch{}
   try{
     const motion=JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion!==false;
-    coffee.dataset.motion=motion && (document.documentElement.hasAttribute('data-motion-override') || !matchMedia('(prefers-reduced-motion: reduce)').matches)?'on':'off';
+    book.dataset.motion=motion && (document.documentElement.hasAttribute('data-motion-override') || !matchMedia('(prefers-reduced-motion: reduce)').matches)?'on':'off';
   }catch{}
 
   async function bootstrap() {
@@ -169,7 +170,7 @@
       if(isActive===false){await client.auth.signOut({scope:'local'});goToAccount();return;}
       const userRole=await cloud.readRole(session.user.id);
       const owner=userRole==='admin' && (await client.rpc('bgau_site_owner_access')).data===true;
-      window.bgauCoffeePreview=owner;
+      window.bgauBookPreview=owner;
       if(userRole==='teacher'){
         activeUser=session.user.id;
         teacherMode=true;
@@ -247,8 +248,8 @@
       window.bgauTimetablePayload=data.schedule;
       await loadScript('./timetable.js');
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
-      if(coffee.dataset.motion==='on'){
-        const remaining=1700-(performance.now()-coffeeShownAt);
+      if(book.dataset.motion==='on'){
+        const remaining=1200-(performance.now()-bookShownAt);
         if(remaining>0)await new Promise(resolve=>setTimeout(resolve,remaining));
       }
       if(activeUser!==session.user.id)return;
@@ -258,7 +259,7 @@
       if(personalLoaded && !window.bgauStudentPreview && !window.bgauSandbox)void showWallpapers(session.user.id).catch(()=>{});
       await loadScript('./schedule-cloud.js');
     } catch {
-      document.getElementById('coffeeMascot').hidden=true;
+      document.getElementById('gateBook').hidden=true;
       status.textContent='Не удалось проверить доступ к расписанию. Проверьте интернет и обновите страницу.';
     }
   }
@@ -285,7 +286,7 @@
   }
 
   client.auth.onAuthStateChange((event,session)=>{
-    if(event==='SIGNED_OUT')coffee.hidden=true;
+    if(event==='SIGNED_OUT')book.hidden=true;
     if(activeUser&&(event==='SIGNED_OUT'||(session&&session.user.id!==activeUser))){activeUser=null;concealWorkspace();goToAccount()}
   });
   window.addEventListener('pagehide',concealWorkspace);
