@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<script>
+window.bgauBetaStorage = {
+  get length() { return this.keys().length; },
+  keys() { return Object.keys(localStorage).filter(key => key.startsWith('bgau-design-preview:')).map(key => key.slice('bgau-design-preview:'.length)); },
+  key(index) { return this.keys()[index] ?? null; },
+  getItem(key) { return localStorage.getItem('bgau-design-preview:' + key); },
+  setItem(key, value) { localStorage.setItem('bgau-design-preview:' + key, value); },
+  removeItem(key) { localStorage.removeItem('bgau-design-preview:' + key); }
+};
+</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Аккаунт · Расписание БашГАУ</title>
+  <link rel="icon" href="./icon-192.png">
+  <script>
+    try {
+      if (JSON.parse(window.bgauBetaStorage.getItem('bash_appearance_v1'))?.motion === false)
+        document.documentElement.dataset.motion = 'off';
+    } catch {}
+  </script>
+  <link id="accountStyles" rel="stylesheet" href="./account.css?v=2026-12-05.6">
+  <script defer src="../vendor/supabase-2.119.2.js"></script>
+  <script defer src="./supabase-client.js"></script>
+  <script defer src="./account-language.js?v=2026-12-05.6"></script>
+  <script defer src="./account.js?v=2026-12-05.6"></script>
+<script src="./demo-fixtures.js"></script><script defer src="./demo-entry.js"></script></head>
+<body class="acct">
+  <header class="site-header">
+    <a class="brand" href="./"><img src="./icon-192.png" width="36" height="36" alt=""><span data-i18n="brand">Расписание БашГАУ</span></a>
+    <button id="changeLanguage" type="button" class="language-toggle" hidden></button>
+  </header>
+  <main>
+    <section class="portal-card language-panel" id="languagePanel" hidden aria-labelledby="languageTitle">
+      <div class="cover-photo" aria-hidden="true"></div>
+      <div class="portal-body">
+        <h1 id="languageTitle" data-i18n="chooseLanguage">Выберите язык</h1>
+        <p id="languageTranslation" lang="en">Choose your language</p>
+        <div class="language-list" aria-labelledby="languageTitle">
+          <button type="button" lang="ru" data-language="ru">Русский <span aria-hidden="true">→</span></button>
+          <button type="button" lang="en" data-language="en">English <span aria-hidden="true">→</span></button>
+          <button type="button" lang="fr" data-language="fr">Français <span aria-hidden="true">→</span></button>
+          <button type="button" lang="es" data-language="es">Español <span aria-hidden="true">→</span></button>
+          <button type="button" lang="pt" data-language="pt">Português <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+    <aside class="portal-card" style="padding:1rem;margin:1rem 0">
+<strong>Бета · вымышленные данные</strong>
+<div class="buttons" style="margin-top:.65rem"><button type="button" data-demo-user="student">Профиль студента</button><button type="button" data-demo-user="admin">Админка</button><button type="button" data-demo-user="schedule">Расписание и кружка</button></div>
+</aside><div id="accountContent" hidden>
+      <p id="status" role="status" aria-live="polite" hidden></p>
+      <section id="authPanel" class="portal-card auth-panel" aria-labelledby="authTitle" hidden>
+        <div class="auth-intro">
+          <h1 id="authTitle" tabindex="-1"></h1>
+          <p id="authIntro"></p>
+          <ol id="signupProgress" class="signup-progress" data-i18n-aria="signupProgress" hidden>
+            <li id="stepIdentity" tabindex="-1"><span class="step-number" aria-hidden="true">1</span><span data-i18n="signupIdentity">Данные аккаунта</span></li>
+            <li id="stepStudy" tabindex="-1"><span class="step-number" aria-hidden="true">2</span><span data-i18n="signupStudy">Учёба и профиль</span></li>
+          </ol>
+        </div>
+        <div class="portal-body">
+          <div class="auth-modes" role="group" aria-label="Аккаунт" data-i18n-aria="account">
+            <button type="button" data-auth-mode="login" aria-pressed="true" data-i18n="login">Вход</button>
+            <button type="button" data-auth-mode="signup" aria-pressed="false" data-i18n="signup">Регистрация</button>
+          </div>
+          <form id="authForm">
+            <fieldset id="credentials">
+              <label id="emailLabel"><span data-i18n="email">Электронная почта</span>
+                <input id="authEmail" name="email" type="email" maxlength="254" autocomplete="email" required>
+              </label>
+              <label id="cardNumberLabel" hidden><span data-i18n="registrationNumber">Номер регистрации</span><input id="recoveryCardNumber" inputmode="numeric" pattern="[0-9]+" maxlength="18" disabled></label>
+              <label id="passwordLabel"><span data-i18n="password">Пароль</span>
+                <input id="authPassword" name="password" type="password" autocomplete="current-password" aria-describedby="passwordHint" required>
+                <small id="passwordHint" data-i18n="passwordHint" hidden>Не менее 8 символов.</small>
+              </label>
+            </fieldset>
+            <div id="signupFields" hidden>
+              <fieldset id="signupIdentity" class="profile-fields" aria-labelledby="stepIdentity"></fieldset>
+              <fieldset id="signupStudy" class="profile-fields" aria-labelledby="stepStudy" hidden disabled></fieldset>
+            </div>
+            <div class="form-actions">
+              <button id="signupBack" type="button" data-i18n="previous" hidden>Назад</button>
+              <button class="primary" id="authSubmit" type="submit">Войти</button>
+            </div>
+          </form>
+          <button id="recoveryButton" type="button" class="text-button">Забыли пароль?</button>
+        </div>
+      </section>
+      <section id="profile" hidden>
+        <div class="profile-head">
+          <div><p class="overline" data-i18n="account">Аккаунт</p><h1 id="profileRole"></h1><p id="profileEmail"></p><div id="ownCard"></div></div>
+          <button id="signOut" type="button" data-i18n="signOut">Выйти</button>
+        </div>
+      </section>
+      <section id="teacherPanel" hidden>
+        <a href="./" data-i18n="personalTimetable">Моё расписание преподавателя</a>
+      </section>
+      <section id="personalPanel" hidden>
+        <h2 data-i18n="privateTimetables">Личное расписание</h2>
+        <ul id="personalLinks"></ul>
+      </section>
+      <section id="profileSettings" class="profile-settings" hidden>
+        <h2 data-i18n="settings">Настройки профиля</h2>
+        <p id="ownNickname"></p>
+        <div class="settings-grid">
+          <aside id="avatarForm" class="avatar-card" hidden>
+            <h3 data-i18n="avatar">Аватар</h3>
+            <div class="avatar-frame">
+              <span id="avatarPlaceholder" aria-hidden="true">◎</span>
+              <img id="profileAvatar" class="avatar" alt="Ваш аватар" data-i18n-alt="ownAvatar" hidden>
+            </div>
+            <label class="avatar-pick">
+              <span data-i18n="avatarFile">Выберите изображение</span>
+              <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp" aria-describedby="avatarRules">
+            </label>
+            <button id="removeAvatar" type="button" data-i18n="removeAvatar" hidden>Убрать аватар</button>
+            <p id="avatarRules" data-i18n="avatarRules"></p>
+          </aside>
+          <form id="profileForm">
+            <fieldset id="settingsFields" class="profile-fields"></fieldset>
+            <button class="primary" id="profileSave" type="submit" data-i18n="saveProfile">Сохранить профиль</button>
+          </form>
+        </div>
+      </section>
+      <details class="account-details" id="devicePanel" hidden>
+        <summary data-i18n="deviceTitle">Активные устройства</summary>
+        <p id="devicesStatus" role="status"></p><div id="devices" class="detail-list"></div>
+      </details>
+      <details class="account-details" id="historyPanel" hidden>
+        <summary data-i18n="historyTitle">Журнал правок расписания</summary>
+        <p id="historyStatus" role="status"></p><div id="scheduleHistory" class="detail-list"></div>
+        <button id="historyMore" type="button" data-i18n="historyMore" hidden>Показать ещё</button>
+      </details>
+      <section id="adminTools" hidden>
+        <h2>Инструменты администратора</h2>
+        <label id="designBetaField" hidden><input id="designBeta" type="checkbox"> Новый дизайн кабинета · бета</label>
+        <label class="demo-setting"><input id="demoToggle" type="checkbox"> Режим демонстрации</label>
+        <p id="demoNotice" role="status" hidden><strong>Режим демонстрации включён</strong><br>Данные аккаунтов и журнал скрыты на этой странице.</p>
+        <form id="previewSchedule">
+          <h3>Предпросмотр глазами студента</h3>
+          <label>Группа<select name="group" required></select></label>
+          <label>Подгруппа<select name="subgroup"><option value="0">Все</option><option value="1">1-я подгруппа</option><option value="2">2-я подгруппа</option></select></label>
+          <button type="submit">Открыть предпросмотр</button>
+        </form>
+        <details id="curatorDirectory">
+          <summary>Кураторы групп</summary>
+          <label>Группа<select id="curatorDirectoryGroup"></select></label>
+          <p id="curatorDirectoryName"></p>
+        </details>
+        <p id="sandboxLink" hidden><a href="./?sandbox=1">Открыть тестовую группу</a></p>
+      </section>
+      <section id="visitAnalytics" hidden>
+        <h2>Статистика посещений</h2>
+        <p>Время Уфы. Почасовые данные собираются с момента запуска статистики.</p>
+        <label>Дата<input type="date" id="analyticsDay" required></label>
+        <p id="analyticsTotals" role="status"></p>
+        <div class="analytics-clock">
+          <div id="analyticsDial" class="analytics-dial" role="group" aria-label="Посетители по часам"></div>
+          <div id="analyticsCenter" class="analytics-center" aria-hidden="true" hidden>
+            <strong id="analyticsCenterPeriod"></strong><span id="analyticsCenterCount"></span>
+          </div>
+        </div>
+        <form id="analyticsRange">
+          <label>От часа<select id="analyticsStart"></select></label>
+          <label>До часа<select id="analyticsEnd"></select></label>
+          <button type="submit">Показать посетителей</button>
+        </form>
+        <p id="analyticsStatus" role="status"></p>
+        <ul id="analyticsPeople"></ul>
+      </section>
+      <section id="adminPanel" hidden>
+        <h2 data-i18n="adminPanel">Управление пользователями</h2>
+        <p><a href="./" data-i18n="editSchedule">Редактировать пару в расписании</a> · <span data-i18n="editHint">Откройте нужную пару и нажмите «Редактировать пару».</span></p>
+        <form id="accountSearch">
+          <label><span data-i18n="search">Поиск по имени, почте или группе</span><input id="searchEmail" type="search" maxlength="254"></label>
+          <button type="submit" data-i18n="searchSubmit">Найти</button>
+        </form>
+        <label id="memberSortField" hidden>Сортировка пользователей<select id="memberSort"><option value="">Сначала новые</option><option value="desc">Больше посещений за всё время</option><option value="asc">Меньше посещений за всё время</option></select></label>
+        <p id="listStatus" role="status"></p>
+        <div id="accounts"></div>
+        <div class="buttons" id="paging" hidden>
+          <button id="prevPage" type="button" data-i18n="previous">Назад</button>
+          <button id="nextPage" type="button" data-i18n="next">Далее</button>
+        </div>
+      </section>
+      <section aria-labelledby="dailyVisitsTitle">
+        <h2 id="dailyVisitsTitle" data-i18n="dailyVisits">Посещения сайта сегодня</h2>
+        <p id="dailyVisitsCount" role="status">…</p>
+      </section>
+    </div>
+    <noscript>Для входа включите JavaScript. Enable JavaScript to sign in.</noscript>
+  </main>
+  <dialog id="avatarCrop" class="avatar-crop" aria-labelledby="cropTitle">
+    <h2 id="cropTitle" data-i18n="cropTitle">Обрезать фото</h2>
+    <p data-i18n="cropHint">Перетащите фото или используйте ползунки. Сохранится область внутри круга.</p>
+    <div class="crop-grid">
+      <canvas id="cropPreview" width="256" height="256" role="img" data-i18n-aria="cropPreview"></canvas>
+      <div class="crop-controls">
+        <label><span data-i18n="cropZoom">Масштаб</span><input id="cropZoom" type="range" min="100" max="300" value="100"></label>
+        <label><span data-i18n="cropX">По горизонтали</span><input id="cropX" type="range" min="-100" max="100" value="0"></label>
+        <label><span data-i18n="cropY">По вертикали</span><input id="cropY" type="range" min="-100" max="100" value="0"></label>
+        <button id="cropReset" type="button" data-i18n="cropReset">Сбросить</button>
+      </div>
+    </div>
+    <p id="cropStatus" role="status" hidden></p>
+    <div class="buttons crop-actions">
+      <button id="cropCancel" type="button" data-i18n="cropCancel">Отмена</button>
+      <button id="uploadAvatar" class="primary" type="button" data-i18n="cropSave">Сохранить аватар</button>
+    </div>
+  </dialog>
+  <template id="profileFields">
+    <legend data-i18n="profileFields">Анкета</legend>
+    <p class="wide field-note name-hint" data-i18n="nameHint" data-identity></p>
+    <label data-identity><span data-i18n="lastName">Фамилия</span><input name="last_name" autocomplete="family-name" maxlength="80" required></label>
+    <label data-identity><span data-i18n="firstName">Имя</span><input name="first_name" autocomplete="given-name" maxlength="80" required></label>
+    <label class="wide" data-identity><span data-i18n="patronymic">Отчество, если есть</span><input name="patronymic" autocomplete="additional-name" maxlength="80"></label>
+    <div class="course-picker"><span data-i18n="course">Курс</span><select name="course" aria-label="Курс" hidden></select><div class="course-options"></div></div>
+    <label><span data-i18n="group">Группа</span><select name="group_key" required></select></label>
+    <label class="wide"><span data-i18n="subgroup">Подгруппа</span><select name="subgroup" required></select></label>
+    <label class="wide"><span data-i18n="nickname">Псевдоним для топа, по желанию</span>
+      <input name="nickname" maxlength="24" minlength="2">
+      <small data-i18n="nicknameHint">Если поле пустое, сайт подставит нейтральный псевдоним.</small>
+    </label>
+    <aside class="wide profile-rules">
+      <strong data-i18n="rulesTitle">Правила профиля</strong>
+      <p data-i18n="profileRules"></p>
+    </aside>
+  </template>
+</body>
+</html>
