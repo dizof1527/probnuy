@@ -174,10 +174,21 @@ function toast(message){const box=$('toast');box.textContent=message;box.classLi
 function languageChoices(selected=''){
  return Object.entries(LANGUAGES).map(([code,label])=>`<button class="${code===selected?'on':''}" data-action="setLanguage" data-value="${code}"><span class="language-code" aria-hidden="true">${code.toUpperCase()}</span><span class="language-copy">${esc(label)}<small>${esc(I18N[code].app)}</small></span>${uiIcon('chevronRight')}</button>`).join('');
 }
-function renderWeekOverview(){
- const counts=Array.from({length:6},(_,i)=>new Set(matchingRows(state.week,i+1,'').map(row=>row[1])).size),max=Math.max(1,...counts),total=counts.reduce((a,b)=>a+b,0);
+function weekLessonCounts(){
+ const slots=Array.from({length:6},()=>new Set());
+ const subgroup=validSubgroup(state.subgroup);
+ for(const row of DATA.groups[state.group]||[]){
+  const day=Number(row[0])-1;
+  if(slots[day] && Array.isArray(row[8]) && row[8].some(week=>Number(week)===state.week) &&
+   (!subgroup||Number(row[7])===0||Number(row[7])===subgroup))slots[day].add(row[1]);
+ }
+ return slots.map(day=>day.size);
+}
+function renderWeekOverview(counts=weekLessonCounts()){
+ const max=Math.max(1,...counts),total=counts.reduce((a,b)=>a+b,0);
  $('weekOverviewPanel').innerHTML=`<h3>${esc(t('weekLoad'))}</h3><div class="week-stat"><strong>${total}</strong><span>${esc(t('classesUnit'))}</span></div><div class="week-chart">${counts.map((n,i)=>`<button class="${state.day===i+1?'on':''}" data-action="day" data-value="${i+1}" aria-label="${esc(I18N[state.lang].longDays[i]+', '+t('dayClasses',{n}))}" aria-pressed="${state.day===i+1}"><span class="bar-count">${n}</span><span class="bar" style="--bar:${Math.max(4,Math.round(n/max*64))}px" aria-hidden="true"></span><small>${esc(I18N[state.lang].shortDays[i])}</small></button>`).join('')}</div><p class="week-caption">${esc(t('weekCaption'))}</p>`;
 }
+let renderedLanguage;
 function render(animate=false){
  $('curatorHome').hidden=!window.bgauCuratorGroup||!!window.bgauStudentPreview;
  if(!$('curatorHome').hidden)$('curatorHome').textContent='Моя группа · '+DATA.labels[window.bgauCuratorGroup];
@@ -187,21 +198,27 @@ function render(animate=false){
  document.body.classList.toggle('student-preview',!!window.bgauStudentPreview);
  document.body.classList.toggle('personal-view',inPersonalGroup());
  document.body.classList.toggle('has-personal-timetable',Boolean(DATA.personalGroup));
- document.documentElement.lang=state.lang;themeApply();document.title=t('app');
- document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
- document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=uiIcon(el.dataset.icon));
- $('eyebrow').textContent=t('campusCity')+' / '+t('week',{n:state.week});$('appTitle').textContent=t('workspaceTitle');
- const nav=(action,icon,key,active=false)=>`<button class="nav-item ${active?'active':''}" data-action="${action}" aria-label="${esc(t(key))}">${uiIcon(icon)}<span>${esc(t(key))}</span></button>`;
- $('desktopNav').innerHTML=nav('today','schedule','scheduleNav',true)+nav('groups','groups','groupsNav')+nav('teacherSchedule','teachers','forTeachers')+nav('notes','notes','notes')+nav('bells','clock','bells');
- $('utilityNav').innerHTML=nav('themes','settings','themeSettings')+nav('language','globe','language')+nav('support','support','support')+nav('menu','menu','menu');
- $('searchButton').setAttribute('aria-label',t('search'));$('menuButton').setAttribute('aria-label',t('menu'));$('searchButton').innerHTML=uiIcon('search');$('menuButton').innerHTML=uiIcon('menu');$('searchFieldIcon').innerHTML=uiIcon('search');
+ if(renderedLanguage===undefined)themeApply();
+ if(renderedLanguage!==state.lang){
+  renderedLanguage=state.lang;
+  document.documentElement.lang=state.lang;document.title=t('app');
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=uiIcon(el.dataset.icon));
+  $('appTitle').textContent=t('workspaceTitle');
+  const nav=(action,icon,key,active=false)=>`<button class="nav-item ${active?'active':''}" data-action="${action}" aria-label="${esc(t(key))}">${uiIcon(icon)}<span>${esc(t(key))}</span></button>`;
+  $('desktopNav').innerHTML=nav('today','schedule','scheduleNav',true)+nav('groups','groups','groupsNav')+nav('teacherSchedule','teachers','forTeachers')+nav('notes','notes','notes')+nav('bells','clock','bells');
+  $('utilityNav').innerHTML=nav('themes','settings','themeSettings')+nav('language','globe','language')+nav('support','support','support')+nav('menu','menu','menu');
+  $('searchButton').setAttribute('aria-label',t('search'));$('menuButton').setAttribute('aria-label',t('menu'));$('searchButton').innerHTML=uiIcon('search');$('menuButton').innerHTML=uiIcon('menu');$('searchFieldIcon').innerHTML=uiIcon('search');
+ }
+ $('eyebrow').textContent=t('campusCity')+' / '+t('week',{n:state.week});
+ const weekCounts=weekLessonCounts();
  $('groupButton').innerHTML=`<span class="group-monogram">${uiIcon('groups')}</span><span class="group-copy"><strong>${esc(DATA.labels[state.group])}</strong><small>${esc(t(groupInfo(state.group).education))} · ${esc(t('course',{n:groupInfo(state.group).course}))} · ${esc(t(modeKey(groupInfo(state.group).mode)))}</small></span><span class="chevron">${uiIcon('chevronDown')}</span>`;
  $('groupButton').setAttribute('aria-label',t('chooseGroup')+' · '+DATA.labels[state.group]);
  $('weekLabel').innerHTML=`<span>${esc(t('week',{n:state.week}))}</span><span class="week-type">${esc(t(state.week%2?'odd':'even'))}</span>`;
  $('prevWeek').innerHTML=uiIcon('chevronLeft');$('nextWeek').innerHTML=uiIcon('chevronRight');
  $('subgroups').innerHTML=[[0,'all'],[1,'firstShort'],[2,'secondShort']].map(([n,key])=>`<button data-action="subgroup" data-value="${n}" class="${state.subgroup===n?'on':''}" aria-label="${esc(t(n===1?'first':n===2?'second':'all'))}" aria-pressed="${state.subgroup===n}">${esc(t(key))}</button>`).join('');
  const realWeek=currentWeek(),realDay=today();
- $('dayNav').innerHTML=I18N[state.lang].shortDays.map((label,i)=>{const count=new Set(matchingRows(state.week,i+1,'').map(row=>row[1])).size,isToday=state.week===realWeek&&i+1===realDay;return `<button data-action="day" data-value="${i+1}" class="${state.day===i+1?'on':''} ${isToday?'is-today':''}" aria-pressed="${state.day===i+1}" ${isToday?'aria-current="date"':''} aria-label="${esc(I18N[state.lang].longDays[i])}, ${esc(t('dayClasses',{n:count}))}${isToday?', '+esc(t('today')):''}"><span>${esc(label)}</span><small>${dateOf(state.week,i+1).getUTCDate()}</small>${isToday?'<i class="today-beacon" aria-hidden="true"></i>':''}<span class="day-dots" aria-hidden="true">${'<i></i>'.repeat(count)}</span></button>`}).join('');
+ $('dayNav').innerHTML=I18N[state.lang].shortDays.map((label,i)=>{const count=weekCounts[i],isToday=state.week===realWeek&&i+1===realDay;return `<button data-action="day" data-value="${i+1}" class="${state.day===i+1?'on':''} ${isToday?'is-today':''}" aria-pressed="${state.day===i+1}" ${isToday?'aria-current="date"':''} aria-label="${esc(I18N[state.lang].longDays[i])}, ${esc(t('dayClasses',{n:count}))}${isToday?', '+esc(t('today')):''}"><span>${esc(label)}</span><small>${dateOf(state.week,i+1).getUTCDate()}</small>${isToday?'<i class="today-beacon" aria-hidden="true"></i>':''}<span class="day-dots" aria-hidden="true">${'<i></i>'.repeat(count)}</span></button>`}).join('');
  renderPrivateDayLabels();
  $('summaryTitle').textContent=state.query?t('search'):localeDate(dateOf(state.week,state.day));
  $('lessonSearch').placeholder=t('searchPlaceholder');$('lessonSearch').setAttribute('aria-label',t('searchPlaceholder'));
@@ -209,7 +226,7 @@ function render(animate=false){
  $('prevWeek').disabled=state.week===1;$('nextWeek').disabled=state.week===MAX_WEEK;
  $('prevWeek').setAttribute('aria-label',t('previousWeek'));$('nextWeek').setAttribute('aria-label',t('nextWeek'));$('weekLabel').setAttribute('aria-label',t('weekSelector'));
  $('dayNav').setAttribute('aria-label',t('weekNavigation'));$('clearSearchButton').setAttribute('aria-label',t('clearSearch'));$('closeModalButton').setAttribute('aria-label',t('closed'));
- refreshOfflineHint();renderStatus();renderWeekOverview();renderCards(animate);renderUtilities();$('subgroups').setAttribute('aria-label',t('filterLabel'));
+ refreshOfflineHint();renderStatus();renderWeekOverview(weekCounts);renderCards(animate);renderUtilities();$('subgroups').setAttribute('aria-label',t('filterLabel'));
 }
 function renderStatus(){
  const c=ufaClock(),secondsNow=c.hour*3600+c.minute*60+c.second,day=ufaDay(c),rows=day===0?[]:matchingRows(currentWeek(),day,'');
@@ -675,7 +692,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-06.6';
+const APP_RELEASE='2026-12-06.7';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};
@@ -906,8 +923,7 @@ const backgroundEffects=(()=>{
  const canvas=$('backgroundEffects'),motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  let frame=0,last=0,elapsed=0,scenes=[],wheatSprite=null,snowSprites={},resizeTimer=0,maskFrame=0;
  const labels={none:'effectNone',snow:'effectSnow',wheat:'effectWheat',aurora:'effectAurora',waves:'effectWaves',stars:'effectStars'};
- const mobile=matchMedia('(max-width: 820px), (pointer: coarse)');
- const still=()=>state.appearance.effectMotion==='still'||state.appearance.effectMotion==='auto'&&(motion?.matches||mobile.matches);
+ const still=()=>state.appearance.effectMotion==='still'||state.appearance.effectMotion==='auto'&&!!motion?.matches;
  function stop(){cancelAnimationFrame(frame);cancelAnimationFrame(maskFrame);frame=0;maskFrame=0;last=0}
  function wheat(){
   if(wheatSprite)return wheatSprite;
@@ -937,7 +953,7 @@ const backgroundEffects=(()=>{
   if(scene.mask)return scene.mask;
   const root=scene.preview?scene.canvas.closest('.theme-demo'):document,origin=scene.preview?scene.canvas.getBoundingClientRect():{left:0,top:0};
   const nodes=root.querySelectorAll(scene.preview?'.theme-demo-top,.theme-demo-calendar,.theme-sample,.theme-preview-pause':protectedSelectors),inset=scene.preview?2:4;
-  scene.mask=[...nodes].filter(node=>node.getClientRects().length).map(node=>{const r=node.getBoundingClientRect();return {x:r.left-origin.left-inset,y:r.top-origin.top-inset,w:r.width+inset*2,h:r.height+inset*2}}).filter(r=>r.w>0&&r.h>0&&r.x<scene.width&&r.y<scene.height&&r.x+r.w>0&&r.y+r.h>0);
+  scene.mask=[...nodes].map(node=>{const r=node.getBoundingClientRect();return {x:r.left-origin.left-inset,y:r.top-origin.top-inset,w:r.width+inset*2,h:r.height+inset*2}}).filter(r=>r.w>0&&r.h>0&&r.x<scene.width&&r.y<scene.height&&r.x+r.w>0&&r.y+r.h>0);
   return scene.mask;
  }
  function invalidateMasks(){
@@ -1387,7 +1403,7 @@ setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{documen
 
   /* Волна от точки нажатия на кнопках */
   addEventListener('pointerdown',e=>{
-   if(calm()||e.pointerType!=='mouse'||e.button!==0)return;
+   if(calm()||(e.pointerType==='mouse'&&e.button!==0))return;
    const el=e.target&&e.target.closest?e.target.closest('button'):null;
    if(!el||el.querySelector('.fx-ripple')||el.disabled||el.hidden||el.closest('.sheet-grip')||el.matches('.footer .credit'))return;
    const r=el.getBoundingClientRect();if(!r.width)return;

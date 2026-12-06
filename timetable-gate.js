@@ -245,7 +245,7 @@
       }
       if(activeUser!==session.user.id)return;
       window.bgauTimetablePayload=data.schedule;
-      await loadScript('./timetable.js?v=2026-12-06.6');
+      await loadScript('./timetable.js?v=2026-12-06.7');
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));
       if(coffee.dataset.motion==='on'){
         const remaining=1700-(performance.now()-coffeeShownAt);
