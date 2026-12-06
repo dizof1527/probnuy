@@ -795,3 +795,47 @@ body.acct #cropPreview{border:3px solid transparent;background:linear-gradient(v
 @keyframes acct-dialog{from{opacity:0;transform:translate3d(0,40px,0) scale(.9);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
 @keyframes acct-fade{from{opacity:0}to{opacity:1}}
 @keyframes acct-ripple{to{transform:scale(1);opacity:0}}
+
+/* Use the timetable palette across the account and administration pages. */
+html[data-account-color] body.acct {
+  color-scheme: inherit;
+  color: var(--ink);
+  --background: var(--bg);
+  --surface: var(--s);
+  --surface-glass: color-mix(in srgb, var(--s) 86%, transparent);
+  --field: var(--bg);
+  --ink: var(--t);
+  --muted: var(--m);
+  --border: var(--l);
+  --accent: var(--a);
+  --accent-2: var(--icon-color);
+  --accent-3: var(--lec);
+  --on-accent: var(--ao);
+  --tint: var(--s2);
+  --warm: color-mix(in srgb, var(--indicator-color) 12%, var(--s));
+  --dial: var(--a);
+  --dial-sel: var(--indicator-color);
+  --grad: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 84%, var(--ink)));
+}
+html[data-account-color="light"] { color-scheme: light; }
+html[data-account-color="dark"] { color-scheme: dark; }
+body.acct .auth-intro, body.acct .card-front, body.acct .card-back {
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--accent) 18%, var(--tint)));
+}
+body.acct .auth-intro::before {
+  background: conic-gradient(from 0deg at 35% 65%, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+}
+body.acct .auth-intro p, body.acct .presence { color: var(--muted); }
+body.acct .auth-intro .signup-progress li { color: var(--ink); background: var(--tint); border-color: var(--border); }
+body.acct .auth-intro .signup-progress li[aria-current=step] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+body.acct .card-front::before, body.acct .card-back::before {
+  background-image: linear-gradient(115deg, transparent 30%, #ffffff2e 46%, color-mix(in srgb, var(--accent) 25%, transparent) 52%, transparent 72%);
+}
+body.acct .card-front::after, body.acct .card-back::after {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent), transparent 68%);
+}

@@ -7,7 +7,7 @@ window.bgauBetaStorage = {
   get length() { return this.keys().length; },
   keys() { return Object.keys(localStorage).filter(key => key.startsWith('bgau-design-preview:')).map(key => key.slice('bgau-design-preview:'.length)); },
   key(index) { return this.keys()[index] ?? null; },
-  getItem(key) { return localStorage.getItem('bgau-design-preview:' + key); },
+  getItem(key) { return localStorage.getItem('bgau-design-preview:' + key) ?? (key === 'bash_appearance_v1' ? localStorage.getItem(key) : null); },
   setItem(key, value) { localStorage.setItem('bgau-design-preview:' + key, value); },
   removeItem(key) { localStorage.removeItem('bgau-design-preview:' + key); }
 };
@@ -1147,7 +1147,7 @@ html[data-motion-override] .coffee-mascot[data-motion=on] .coffee-sip{animation:
 html[data-motion=off] #timetableGate[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#timetableGate[hidden]{display:none!important}}
 </style>
-<script src="./demo-fixtures.js"></script><script defer src="./demo-entry.js"></script></head>
+<script src="./demo-fixtures.js"></script><script defer src="./demo-entry.js"></script><script src="./schedule-palette.js"></script></head>
 <body>
 <canvas id="backgroundEffects" class="background-effects" aria-hidden="true" hidden></canvas>
 <main id="timetableGate" class="timetable-gate" aria-busy="true"><div class="gate-aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="gate-card"><div id="coffeeMascot" class="coffee-mascot" aria-hidden="true" data-motion="on"><div class="coffee-aura"></div><div class="coffee-ring"></div><div class="coffee-shadow"></div><div class="coffee-steam"></div><div class="coffee-steam s2"></div><div class="coffee-steam s3"></div><div class="coffee-cup"><div class="coffee-eyes"></div><div class="coffee-cheeks"></div><div class="coffee-mouth"></div></div><div class="coffee-sip"></div><i class="coffee-spark sp1"></i><i class="coffee-spark sp2"></i><i class="coffee-spark sp3"></i></div><h1>Расписание БашГАУ</h1><p id="gateStatus" role="status">Проверяем доступ…</p><div class="gate-bar" aria-hidden="true"><i></i></div><a href="./account.html?next=schedule">Перейти к аккаунту</a></div></main>

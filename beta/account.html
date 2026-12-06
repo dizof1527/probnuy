@@ -7,7 +7,7 @@ window.bgauBetaStorage = {
   get length() { return this.keys().length; },
   keys() { return Object.keys(localStorage).filter(key => key.startsWith('bgau-design-preview:')).map(key => key.slice('bgau-design-preview:'.length)); },
   key(index) { return this.keys()[index] ?? null; },
-  getItem(key) { return localStorage.getItem('bgau-design-preview:' + key); },
+  getItem(key) { return localStorage.getItem('bgau-design-preview:' + key) ?? (key === 'bash_appearance_v1' ? localStorage.getItem(key) : null); },
   setItem(key, value) { localStorage.setItem('bgau-design-preview:' + key, value); },
   removeItem(key) { localStorage.removeItem('bgau-design-preview:' + key); }
 };
@@ -17,12 +17,8 @@ window.bgauBetaStorage = {
   <meta name="robots" content="noindex">
   <title>Аккаунт · Расписание БашГАУ</title>
   <link rel="icon" href="./icon-192.png">
-  <script>
-    try {
-      if (JSON.parse(window.bgauBetaStorage.getItem('bash_appearance_v1'))?.motion === false)
-        document.documentElement.dataset.motion = 'off';
-    } catch {}
-  </script>
+  <script src="./schedule-palette.js"></script>
+  <script src="./account-theme.js"></script>
   <link id="accountStyles" rel="stylesheet" href="./account.css?v=2026-12-05.6">
   <script defer src="../vendor/supabase-2.119.2.js"></script>
   <script defer src="./supabase-client.js"></script>
