@@ -6,19 +6,15 @@
   <meta name="robots" content="noindex">
   <title>Аккаунт · Расписание БашГАУ</title>
   <link rel="icon" href="./icon-192.png">
-  <script>
-    try {
-      if (JSON.parse(localStorage.getItem('bash_appearance_v1'))?.motion === false)
-        document.documentElement.dataset.motion = 'off';
-    } catch {}
-  </script>
-  <link id="accountStyles" rel="stylesheet" href="./account.css?v=2026-12-05.6">
+  <script src="./schedule-palette.js"></script>
+  <script src="./account-theme.js"></script>
+  <link id="accountStyles" rel="stylesheet" href="./account.css?v=2026-12-06.1">
   <script defer src="./vendor/supabase-2.119.2.js"></script>
   <script defer src="./supabase-client.js"></script>
-  <script defer src="./account-language.js?v=2026-12-05.6"></script>
-  <script defer src="./account.js?v=2026-12-05.6"></script>
+  <script defer src="./account-language.js?v=2026-12-06.1"></script>
+  <script defer src="./account.js?v=2026-12-06.1"></script>
 </head>
-<body>
+<body class="acct">
   <header class="site-header">
     <a class="brand" href="./"><img src="./icon-192.png" width="36" height="36" alt=""><span data-i18n="brand">Расписание БашГАУ</span></a>
     <button id="changeLanguage" type="button" class="language-toggle" hidden></button>
@@ -124,7 +120,6 @@
       </details>
       <section id="adminTools" hidden>
         <h2>Инструменты администратора</h2>
-        <label id="designBetaField" hidden><input id="designBeta" type="checkbox"> Новый дизайн кабинета · бета</label>
         <label class="demo-setting"><input id="demoToggle" type="checkbox"> Режим демонстрации</label>
         <p id="demoNotice" role="status" hidden><strong>Режим демонстрации включён</strong><br>Данные аккаунтов и журнал скрыты на этой странице.</p>
         <form id="previewSchedule">

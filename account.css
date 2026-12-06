@@ -396,3 +396,446 @@ body.admin-demo :is(#adminPanel,#profile,#profileSettings,#devicePanel,#historyP
 
 
 #memberSortField select{max-width:100%}.member-card.sorted-member{height:216px}
+
+/* =====================================================================
+   GLASS CONSOLE — новый стиль личного кабинета и админки.
+   Действует только на странице аккаунта (body.acct). Тёмная тема по умолчанию,
+   светлая — по настройке устройства. «Анимация переходов: выкл» и
+   «уменьшить движение» отключают всё движение.
+   ===================================================================== */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --reveal{syntax:'<angle>';inherits:false;initial-value:360deg}
+
+body.acct{
+ color-scheme:dark;
+ --background:#080c12;--surface:#121923;--surface-glass:color-mix(in srgb,#141c28 68%,transparent);--field:#0c121b;
+ --ink:#eef3fb;--muted:#9fb0c6;--border:#243145;--accent:#6fe3c3;--accent-2:#7aa6ff;--accent-3:#c49bff;
+ --on-accent:#04201a;--tint:#182233;--warm:#241f33;--error:#ffb4c1;--error-bg:#3a1c27;
+ --shadow:0 34px 90px -34px #000c;--dial:#2fd8a8;--dial-sel:#ffb04d;
+ --grad:linear-gradient(120deg,var(--accent),var(--accent-2) 55%,var(--accent-3));
+ --spring:cubic-bezier(.34,1.56,.64,1);--expo:cubic-bezier(.16,1,.3,1);
+ --mx:50%;--my:0%;
+ background:var(--background);position:relative;
+ font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media(prefers-color-scheme:light){
+ body.acct{
+  color-scheme:light;
+  --background:#edf1f8;--surface:#ffffff;--surface-glass:color-mix(in srgb,#ffffff 74%,transparent);--field:#f4f7fc;
+  --ink:#0e1829;--muted:#53637c;--border:#d3dcea;--accent:#0c8f74;--accent-2:#3566e8;--accent-3:#8a55e8;
+  --on-accent:#ffffff;--tint:#e6edf8;--warm:#efe9fb;--error:#a3243a;--error-bg:#fde8ec;
+  --shadow:0 30px 70px -34px #23375a55;--dial:#16a37f;--dial-sel:#d9822b;
+ }
+}
+
+/* ---------- Живой фон ---------- */
+body.acct::before{content:'';position:fixed;inset:-25vmax;z-index:-2;pointer-events:none;
+ background:
+  radial-gradient(32vmax 32vmax at 18% 20%,color-mix(in srgb,var(--accent-2) 26%,transparent),transparent 64%),
+  radial-gradient(30vmax 30vmax at 84% 12%,color-mix(in srgb,var(--accent-3) 22%,transparent),transparent 62%),
+  radial-gradient(36vmax 36vmax at 70% 88%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 64%),
+  radial-gradient(26vmax 26vmax at 10% 84%,color-mix(in srgb,var(--accent-2) 14%,transparent),transparent 62%);
+ animation:acct-drift 30s ease-in-out infinite alternate;will-change:transform}
+body.acct::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(color-mix(in srgb,var(--ink) 4.5%,transparent) 1px,transparent 1px) 0 0/48px 48px,
+  linear-gradient(90deg,color-mix(in srgb,var(--ink) 4.5%,transparent) 1px,transparent 1px) 0 0/48px 48px;
+ -webkit-mask-image:radial-gradient(ellipse 85% 60% at 50% 0%,#000 0,transparent 75%);
+ mask-image:radial-gradient(ellipse 85% 60% at 50% 0%,#000 0,transparent 75%)}
+@keyframes acct-drift{
+ 0%{transform:translate3d(-3%,-2%,0) rotate(0) scale(1)}
+ 50%{transform:translate3d(4%,3%,0) rotate(7deg) scale(1.08)}
+ 100%{transform:translate3d(-2%,5%,0) rotate(-5deg) scale(1.04)}}
+body.acct ::selection{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+html:has(body.acct){scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 50%,transparent) transparent}
+
+/* ---------- Шапка ---------- */
+body.acct .site-header{position:sticky;top:10px;z-index:40;margin-top:12px;min-height:64px;padding:8px 10px 8px 14px;border-radius:22px;
+ border:1px solid color-mix(in srgb,var(--ink) 11%,var(--border));
+ background:var(--surface-glass);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);
+ box-shadow:0 18px 50px -26px #000a,inset 0 1px 0 color-mix(in srgb,var(--ink) 9%,transparent)}
+body.acct .brand{gap:12px;letter-spacing:-.02em}
+body.acct .brand img{width:38px;height:38px;border-radius:12px;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent),0 10px 26px -10px var(--accent)}
+body.acct .brand span{background:var(--grad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+body.acct .language-toggle{border-radius:999px;background:var(--tint);color:var(--ink);border-color:color-mix(in srgb,var(--accent) 30%,var(--border))}
+
+/* ---------- Сетка кабинета ---------- */
+body.acct main{padding-block:22px 56px}
+body.acct #accountContent{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start;grid-auto-flow:dense}
+body.acct #accountContent>*{grid-column:1/-1;min-width:0}
+@media(min-width:900px){
+ body.acct #teacherPanel,body.acct #personalPanel{grid-column:span 6}
+ body.acct #devicePanel,body.acct #historyPanel{grid-column:span 6}
+ body.acct #adminTools{grid-column:span 5}
+ body.acct #visitAnalytics{grid-column:span 7}
+}
+
+/* ---------- Карточки-секции ---------- */
+body.acct section{position:relative;isolation:isolate;margin:0;padding:clamp(18px,3.6vw,32px);border-radius:26px;
+ border:1px solid color-mix(in srgb,var(--ink) 9%,var(--border));
+ background:var(--surface-glass);-webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);
+ box-shadow:var(--shadow),inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+body.acct section::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .5s;
+ background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent-2) 16%,transparent),transparent 62%)}
+body.acct section:hover::before{opacity:1}
+body.acct h1{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:800;letter-spacing:-.05em}
+body.acct h2{font-size:clamp(21px,3vw,28px);font-weight:760;letter-spacing:-.035em}
+body.acct h2::after{content:'';display:block;width:42px;height:3px;margin-top:10px;border-radius:9px;background:var(--grad)}
+body.acct h3{font-weight:720}
+body.acct a{color:var(--accent);text-underline-offset:3px}
+body.acct p{color:var(--muted)}
+
+/* ---------- Кнопки и поля ---------- */
+body.acct button,body.acct input,body.acct select{border-radius:14px;border-color:color-mix(in srgb,var(--ink) 10%,var(--border));background:var(--field);min-height:46px}
+body.acct button{background:var(--tint);color:var(--ink);font-weight:650}
+body.acct button:not(:disabled):hover{border-color:var(--accent);box-shadow:0 12px 26px -16px var(--accent)}
+body.acct input,body.acct select{padding:11px 14px;color:var(--ink)}
+body.acct input::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+body.acct input:focus,body.acct select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+body.acct select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;
+ background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+ background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat}
+body.acct label{font-weight:600;font-size:.92rem;color:var(--muted);gap:7px}
+body.acct label input,body.acct label select{font-size:1rem;color:var(--ink);font-weight:500}
+body.acct .primary{position:relative;overflow:hidden;border:0;color:var(--on-accent);background:var(--grad);background-size:160% 100%;font-weight:750;
+ box-shadow:0 16px 34px -16px var(--accent),inset 0 1px 0 #ffffff55}
+body.acct .primary:not(:disabled):hover{filter:brightness(1.08) saturate(1.1);box-shadow:0 20px 40px -16px var(--accent-2)}
+body.acct .primary::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#ffffff66 50%,transparent 65%) 220% 0/260% 100% no-repeat}
+body.acct .text-button{background:none;border-color:transparent!important;box-shadow:none!important;color:var(--accent)}
+body.acct #signOut{background:color-mix(in srgb,var(--error-bg) 70%,transparent);color:var(--error);border-color:color-mix(in srgb,var(--error) 35%,transparent)}
+body.acct #signOut:hover{border-color:var(--error);box-shadow:0 12px 26px -16px var(--error)}
+body.acct .fx-ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:3;transform:scale(0);opacity:.6;
+ background:radial-gradient(circle,color-mix(in srgb,var(--ink) 34%,transparent) 0,transparent 68%)}
+
+/* ---------- Статус-уведомление ---------- */
+body.acct #status{position:sticky;top:86px;z-index:35;margin:0;padding:13px 18px;border-radius:18px;font-weight:600;
+ color:var(--ink);background:color-mix(in srgb,var(--accent) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+ -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 20px 44px -22px var(--accent)}
+body.acct #status[data-error=true]{color:var(--error);background:var(--error-bg);border-color:color-mix(in srgb,var(--error) 45%,transparent);box-shadow:0 20px 44px -22px var(--error)}
+
+/* ---------- Вход / регистрация / язык ---------- */
+body.acct .portal-card{padding:0;border-radius:30px}
+body.acct .cover-photo{overflow:hidden;background:#0b1320}
+body.acct .cover-photo::before{content:'';position:absolute;inset:0;background:url('./account-cover.jpg') center 59%/cover no-repeat}
+body.acct .cover-photo::after{inset:14px;border-radius:20px;border:1px solid #ffffff3d;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--accent-2) 24%,transparent),transparent 45%,color-mix(in srgb,var(--accent-3) 30%,transparent))}
+body.acct .language-list button{border-radius:16px;background:var(--field);padding:13px 18px;font-size:1.03rem}
+body.acct .language-list button:hover{background:var(--tint);border-color:var(--accent)}
+body.acct .auth-intro{position:relative;isolation:isolate;overflow:hidden;background:#0a1220;color:#f4f8ff}
+body.acct .auth-intro::before{content:'';position:absolute;inset:-45%;z-index:-1;opacity:.6;
+ background:conic-gradient(from 0deg at 35% 65%,#3a6bff,#a56bff,#2fd8a8,#3a6bff);filter:blur(70px);animation:acct-spin 22s linear infinite}
+body.acct .auth-intro::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 0 100%,#0a1220cc,transparent 70%),linear-gradient(180deg,transparent,#0a1220aa)}
+body.acct .auth-intro h1{font-weight:800;letter-spacing:-.06em;color:#fff}
+body.acct .auth-intro p{color:#d6e2f2}
+body.acct .auth-intro .signup-progress li{border-color:#ffffff30;background:#ffffff0f;color:#e3ecf8;border-radius:12px}
+body.acct .auth-intro .signup-progress li[aria-current=step]{background:#fff;border-color:#fff;color:#0a1220}
+body.acct .auth-modes{padding:4px;gap:4px;border:1px solid color-mix(in srgb,var(--ink) 10%,var(--border));border-radius:18px;background:var(--field)}
+body.acct .auth-modes button{border:0;border-radius:14px;min-height:44px;background:transparent;color:var(--muted);box-shadow:none}
+body.acct .auth-modes button[aria-pressed=true]{background:var(--grad);color:var(--on-accent);box-shadow:0 12px 26px -14px var(--accent)}
+body.acct .step-number{background:#ffffff1c}
+body.acct .signup-progress [aria-current=step] .step-number{background:var(--accent);color:var(--on-accent)}
+body.acct .course-options button{border-radius:999px;min-height:42px}
+body.acct .course-options [aria-pressed=true]{background:var(--grad);color:var(--on-accent);border-color:transparent}
+@keyframes acct-spin{to{transform:rotate(360deg)}}
+
+/* ---------- Профиль-герой ---------- */
+body.acct #profile{padding:clamp(22px,4.4vw,44px);
+ background:
+  radial-gradient(520px 260px at 100% 0,color-mix(in srgb,var(--accent-3) 26%,transparent),transparent 70%),
+  radial-gradient(520px 300px at 0 100%,color-mix(in srgb,var(--accent-2) 24%,transparent),transparent 70%),
+  var(--surface-glass)}
+body.acct #profile::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;z-index:2;
+ background:conic-gradient(from var(--ang),transparent 0 55%,var(--accent) 72%,var(--accent-2) 84%,var(--accent-3) 94%,transparent);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+ mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude}
+body.acct .profile-head{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start}
+body.acct .profile-head>div{display:grid;gap:8px;justify-items:start}
+body.acct #profileRole{font-size:clamp(34px,4.6vw,56px);overflow-wrap:break-word;line-height:1.02;letter-spacing:-.055em;margin:2px 0 0;
+ background:var(--grad);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+body.acct #profileEmail{margin:0;font-size:1.02rem;color:var(--muted)}
+body.acct #ownCard{margin-top:12px;width:min(100%,360px)}
+body.acct #signOut{justify-self:start}
+@media(min-width:760px){body.acct #signOut{justify-self:end;align-self:start}}
+@media(min-width:760px){
+ body.acct .profile-head{grid-template-columns:minmax(0,1fr) auto}
+ body.acct .profile-head>div{grid-template-columns:minmax(0,1fr) 360px;column-gap:28px;align-items:center}
+ body.acct .profile-head>div>*:not(#ownCard){grid-column:1}
+ body.acct #ownCard{grid-column:2;grid-row:1/5;margin:0;justify-self:end}
+}
+body.acct .overline{display:inline-flex;align-items:center;gap:9px;margin:0;padding:6px 14px;border-radius:999px;font-size:.74rem;font-weight:750;letter-spacing:.16em;text-transform:uppercase;
+ color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 32%,transparent)}
+body.acct .overline::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent)}
+
+/* ---------- Карточка-пропуск (flip) ---------- */
+body.acct .member-card{--rx:0deg;--ry:0deg;height:206px;width:min(100%,360px);border-radius:24px;transform:rotateX(var(--rx)) rotateY(var(--ry));
+ transition:transform .5s var(--expo);will-change:transform}
+body.acct .member-card.sorted-member{height:226px}
+body.acct .card-front,body.acct .card-back{overflow:hidden;border-radius:24px;padding:20px;gap:6px;border:1px solid #ffffff38;color:#f4f8ff;
+ background:linear-gradient(135deg,#1c2d57 0%,#243c7a 38%,#4a3b88 72%,#2b2f66 100%);
+ box-shadow:0 30px 60px -28px #000d,inset 0 1px 0 #ffffff40}
+body.acct .card-back{background:linear-gradient(135deg,#17254a,#2a3470 60%,#3a2f74)}
+body.acct .card-front::before,body.acct .card-back::before{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(115deg,transparent 30%,#ffffff2e 46%,#7be6ff33 52%,#d7a8ff30 58%,transparent 72%) -140% 0/260% 100% no-repeat}
+body.acct .card-front::after{content:'';position:absolute;right:-50px;top:-60px;width:180px;height:180px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#79a6ff55,transparent 68%)}
+body.acct .card-mini,body.acct .card-mini img{width:48px;height:48px;font-weight:800;font-size:1.2rem}
+body.acct .card-mini{background:linear-gradient(135deg,var(--accent-2),var(--accent-3));box-shadow:0 0 0 2px #ffffff55,0 10px 24px -8px #000a}
+body.acct .card-name{font-size:1.15rem;letter-spacing:-.02em}
+body.acct .presence{display:inline-flex;align-items:center;gap:2px;color:#c1cfe6;font-weight:600}
+body.acct .presence[data-online="1"]{color:#7ff5c8;text-shadow:0 0 14px #2fd8a8}
+body.acct .member-info{margin-top:12px;padding:16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--ink) 9%,var(--border));background:color-mix(in srgb,var(--field) 80%,transparent)}
+body.acct #accounts{gap:22px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+body.acct #accounts .user{padding:0}
+body.acct .user p{margin:3px 0}
+body.acct .buttons button{border-radius:12px;min-height:42px;font-size:.92rem}
+body.acct .avatar{box-shadow:0 0 0 2px var(--surface),0 0 0 4px color-mix(in srgb,var(--accent) 60%,transparent)}
+
+/* ---------- Быстрые ссылки (преподаватель / личное расписание) ---------- */
+body.acct #teacherPanel,body.acct #personalPanel{padding:clamp(16px,3vw,24px)}
+body.acct #teacherPanel a{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:750;font-size:1.1rem;color:var(--ink);text-decoration:none}
+body.acct #teacherPanel a::after{content:'→';display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--grad);color:var(--on-accent);transition:transform .5s var(--spring)}
+body.acct #teacherPanel a:hover::after{transform:translateX(5px) rotate(-8deg)}
+body.acct #personalLinks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+body.acct #personalLinks a{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-radius:14px;background:var(--field);border:1px solid var(--border);color:var(--ink);text-decoration:none;font-weight:650;transition:transform .45s var(--spring),border-color .3s}
+body.acct #personalLinks a::after{content:'→';color:var(--accent)}
+body.acct #personalLinks a:hover{transform:translateX(5px);border-color:var(--accent)}
+
+/* ---------- Настройки профиля ---------- */
+body.acct .profile-settings h2{font-size:clamp(23px,3.4vw,32px)}
+body.acct #ownNickname{margin-top:12px}
+body.acct .settings-grid{gap:22px;grid-template-columns:minmax(200px,.62fr) minmax(0,1.7fr)}
+body.acct .avatar-card{position:relative;justify-items:center;text-align:center;gap:14px;padding:24px 18px;border-radius:22px;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--accent-2) 14%,var(--tint)),color-mix(in srgb,var(--accent-3) 12%,var(--tint)));border:1px solid color-mix(in srgb,var(--ink) 8%,var(--border))}
+body.acct .avatar-frame{position:relative;isolation:isolate;width:134px;border:0;background:var(--surface);box-shadow:inset 0 0 0 4px var(--surface)}
+body.acct .avatar-frame::before{content:'';position:absolute;inset:-6px;z-index:-1;border-radius:50%;background:conic-gradient(from 0deg,var(--accent),var(--accent-2),var(--accent-3),var(--accent))}
+body.acct .avatar-frame .avatar{box-shadow:none;border:4px solid var(--surface);width:100%;height:100%}
+body.acct .avatar-frame span{font-size:44px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+body.acct .avatar-pick{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:12px 14px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--border));background:color-mix(in srgb,var(--field) 70%,transparent);
+ font-weight:650;color:var(--ink);transition:transform .45s var(--spring),border-color .3s,background-color .3s}
+body.acct .avatar-pick:hover{border-style:solid;border-color:var(--accent);background:var(--field);transform:translateY(-2px)}
+body.acct .avatar-pick span::before{content:'⬆ '}
+body.acct .avatar-card p{text-align:center}
+body.acct #profileForm{padding:clamp(16px,3vw,24px);border-radius:22px;background:color-mix(in srgb,var(--field) 72%,transparent);border-color:color-mix(in srgb,var(--ink) 8%,var(--border))}
+body.acct .profile-fields legend{font-size:1.2rem;font-weight:780;letter-spacing:-.03em}
+body.acct .profile-rules{padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--accent-3) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent-3) 28%,transparent)}
+body.acct .name-hint{color:var(--ink)}
+body.acct #profileSave{justify-self:start;padding-inline:26px;min-height:50px}
+
+/* ---------- Раскрывающиеся блоки ---------- */
+body.acct .account-details{position:relative;padding:0;border-radius:22px;margin:0;overflow:hidden;
+ border:1px solid color-mix(in srgb,var(--ink) 9%,var(--border));background:var(--surface-glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+body.acct .account-details>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:20px 22px;font-size:1.08rem;font-weight:720;letter-spacing:-.02em}
+body.acct .account-details>summary::-webkit-details-marker{display:none}
+body.acct .account-details>summary::after{content:'';margin-left:auto;width:10px;height:10px;border-right:2.5px solid var(--accent);border-bottom:2.5px solid var(--accent);transform:rotate(45deg) translate(-2px,-2px);transition:transform .5s var(--spring)}
+body.acct .account-details[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+body.acct .account-details>*:not(summary){margin-inline:22px}
+body.acct .account-details[open]{padding-bottom:22px}
+body.acct .detail-list article{border-radius:16px;background:color-mix(in srgb,var(--field) 75%,transparent);border-color:color-mix(in srgb,var(--ink) 8%,var(--border))}
+@supports (interpolate-size:allow-keywords){
+ body.acct .account-details{interpolate-size:allow-keywords}
+ body.acct .account-details::details-content{height:0;overflow:clip;transition:height .55s var(--expo),content-visibility .55s allow-discrete}
+ body.acct .account-details[open]::details-content{height:auto}
+}
+
+/* ---------- Инструменты администратора ---------- */
+body.acct #adminTools h2,body.acct #visitAnalytics h2,body.acct #adminPanel h2{display:flex;flex-direction:column}
+body.acct .demo-setting{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:16px;cursor:pointer;color:var(--ink);font-size:1rem;
+ border:1px solid color-mix(in srgb,var(--ink) 9%,var(--border));background:var(--field);margin-top:16px}
+body.acct #adminTools .demo-setting input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:52px;min-height:30px;height:30px;padding:0;border-radius:99px;cursor:pointer;
+ border:0;background:radial-gradient(circle,#fff 0 11px,transparent 12px) left 3px center/26px 26px no-repeat,var(--border);transition:background-position .45s var(--spring),background-color .3s}
+body.acct #adminTools .demo-setting input[type=checkbox]:checked{background:radial-gradient(circle,#fff 0 11px,transparent 12px) right 3px center/26px 26px no-repeat,var(--grad)}
+body.acct #demoNotice{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent-3) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent-3) 35%,transparent)}
+body.acct #adminTools form{gap:14px}
+body.acct #adminTools form label{flex:1 1 150px}
+body.acct #curatorDirectory{padding:14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 9%,var(--border));background:var(--field)}
+body.acct #curatorDirectory>summary{cursor:pointer;font-weight:700;color:var(--ink)}
+body.acct #sandboxLink a{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+body.acct #sandboxLink a::after{content:'↗'}
+
+/* ---------- Статистика посещений ---------- */
+body.acct #visitAnalytics{padding:clamp(18px,3.6vw,32px);border-radius:26px;border:1px solid color-mix(in srgb,var(--ink) 9%,var(--border));background:var(--surface-glass);box-shadow:var(--shadow)}
+body.acct #analyticsTotals{display:inline-block;padding:8px 14px;border-radius:999px;color:var(--ink);font-weight:650;background:color-mix(in srgb,var(--accent) 13%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+body.acct #visitAnalytics .analytics-dial{width:min(100%,380px);margin:26px auto}
+body.acct #visitAnalytics .analytics-dial::before{inset:10%;background:var(--hour-sectors);
+ -webkit-mask-image:radial-gradient(circle,transparent 58%,#000 59%),conic-gradient(#000 var(--reveal),transparent 0);mask-image:radial-gradient(circle,transparent 58%,#000 59%),conic-gradient(#000 var(--reveal),transparent 0);
+ -webkit-mask-composite:source-in;mask-composite:intersect;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--dial) 40%,transparent))}
+body.acct #visitAnalytics .analytics-dial button{min-height:0;padding:0;border-radius:50%;background:transparent;border-color:transparent;color:color-mix(in srgb,var(--ink) 85%,transparent);font-weight:650;box-shadow:none;transition:transform .45s var(--spring),background-color .3s,color .3s}
+body.acct #visitAnalytics .analytics-dial .clock-quarter{color:var(--accent);font-weight:850}
+body.acct #visitAnalytics .analytics-dial button:hover{transform:translate(-50%,-50%) scale(1.45);color:var(--ink);background:var(--tint);box-shadow:0 8px 18px -8px var(--accent);z-index:2}
+body.acct #visitAnalytics .analytics-dial button[aria-pressed=true]{color:#2a1700;background:linear-gradient(135deg,#ffd27a,var(--dial-sel));border-color:transparent;box-shadow:0 8px 20px -6px var(--dial-sel)}
+body.acct #visitAnalytics .analytics-dial button:active{transform:translate(-50%,-50%) scale(.9)}
+body.acct #visitAnalytics .analytics-center strong{font-size:clamp(20px,5vw,30px);letter-spacing:-.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+body.acct #visitAnalytics .analytics-center span{font-weight:600;color:var(--muted)}
+body.acct #analyticsPeople{padding-left:20px;color:var(--muted)}
+body.acct #analyticsPeople li{padding:4px 0}
+body.acct #analyticsRange{gap:14px}
+body.acct #analyticsRange label{flex:1 1 120px}
+
+/* ---------- Управление пользователями ---------- */
+body.acct #accountSearch{gap:12px}
+body.acct #accountSearch input{border-radius:999px;padding-inline:20px}
+body.acct #accountSearch button{border-radius:999px;padding-inline:22px;background:var(--grad);color:var(--on-accent);border:0}
+body.acct #listStatus{min-height:1.4em}
+body.acct #paging{margin-top:18px;justify-content:center}
+body.acct #dailyVisitsCount{font-size:clamp(1.1rem,3vw,1.5rem);font-weight:750;color:var(--ink);letter-spacing:-.02em}
+body.acct .daily-traffic{padding:10px 16px;border-radius:999px;background:var(--surface-glass);border:1px solid var(--border);width:fit-content}
+body.acct .daily-traffic b{color:var(--accent)}
+
+/* ---------- Окно обрезки аватара ---------- */
+body.acct .avatar-crop{border-radius:26px;border:1px solid color-mix(in srgb,var(--ink) 12%,var(--border));background:var(--surface);color:var(--ink);box-shadow:0 50px 120px -30px #000d}
+body.acct .avatar-crop::backdrop{background:#04070dbb;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.acct #cropPreview{border:3px solid transparent;background:linear-gradient(var(--tint),var(--tint)) padding-box,conic-gradient(var(--accent),var(--accent-2),var(--accent-3),var(--accent)) border-box}
+
+/* =====================================================================
+   АНИМАЦИИ (только если движение не отключено)
+   ===================================================================== */
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=off]) body.acct{--m:1}
+ html:not([data-motion=off]) body.acct .site-header{animation:acct-drop .9s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct .brand img{animation:acct-float 5.5s ease-in-out infinite}
+ html:not([data-motion=off]) body.acct .brand span{animation:acct-pan 9s linear infinite}
+ html:not([data-motion=off]) body.acct #accountContent>*,
+ html:not([data-motion=off]) body.acct main>.portal-card{animation:acct-rise .95s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct #profile{animation-delay:.05s}
+ html:not([data-motion=off]) body.acct #teacherPanel{animation-delay:.12s}
+ html:not([data-motion=off]) body.acct #personalPanel{animation-delay:.16s}
+ html:not([data-motion=off]) body.acct #profileSettings{animation-delay:.2s}
+ html:not([data-motion=off]) body.acct #devicePanel{animation-delay:.26s}
+ html:not([data-motion=off]) body.acct #historyPanel{animation-delay:.3s}
+ html:not([data-motion=off]) body.acct #adminTools{animation-delay:.34s}
+ html:not([data-motion=off]) body.acct #visitAnalytics{animation-delay:.38s}
+ html:not([data-motion=off]) body.acct #adminPanel{animation-delay:.42s}
+ html:not([data-motion=off]) body.acct #status:not(:empty){animation:acct-toast .8s var(--spring) backwards}
+ html:not([data-motion=off]) body.acct #profile::after{animation:acct-ang 7s linear infinite}
+ html:not([data-motion=off]) body.acct #profileRole{animation:acct-pan 9s linear infinite}
+ html:not([data-motion=off]) body.acct .overline::before{animation:acct-pulse 2.4s ease-out infinite}
+ html:not([data-motion=off]) body.acct .avatar-frame::before{animation:acct-spin 6s linear infinite}
+ html:not([data-motion=off]) body.acct .avatar-frame .avatar{animation:acct-pop .8s var(--spring) backwards}
+ html:not([data-motion=off]) body.acct .primary::after{animation:acct-shine 4.5s ease-in-out 1.2s infinite}
+ html:not([data-motion=off]) body.acct .primary:active{transform:scale(.97)}
+ html:not([data-motion=off]) body.acct button,html:not([data-motion=off]) body.acct .avatar-pick,html:not([data-motion=off]) body.acct input,html:not([data-motion=off]) body.acct select{
+  transition:transform .5s var(--spring),background-color .3s,border-color .3s,box-shadow .4s,color .3s,filter .3s}
+ html:not([data-motion=off]) body.acct button:enabled:active{transform:scale(.95)}
+ html:not([data-motion=off]) body.acct button:not(:disabled):hover:not(.member-card):not(.primary){transform:translateY(-2px)}
+ html:not([data-motion=off]) body.acct .member-card:active{transform:rotateX(var(--rx)) rotateY(var(--ry)) scale(.98)}
+ html:not([data-motion=off]) body.acct .card-front::before,html:not([data-motion=off]) body.acct .card-back::before{animation:acct-holo 5s ease-in-out infinite}
+ html:not([data-motion=off]) body.acct .member-card[aria-expanded=true] .card-back::before{animation-delay:.2s}
+ html:not([data-motion=off]) body.acct #accounts>.user{animation:acct-rise .8s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct #accounts>.user:nth-child(2){animation-delay:.06s}
+ html:not([data-motion=off]) body.acct #accounts>.user:nth-child(3){animation-delay:.12s}
+ html:not([data-motion=off]) body.acct #accounts>.user:nth-child(4){animation-delay:.18s}
+ html:not([data-motion=off]) body.acct #accounts>.user:nth-child(5){animation-delay:.24s}
+ html:not([data-motion=off]) body.acct #accounts>.user:nth-child(n+6){animation-delay:.3s}
+ html:not([data-motion=off]) body.acct .member-info:not([hidden]){animation:acct-unfold .6s var(--expo) backwards;transform-origin:top}
+ html:not([data-motion=off]) body.acct .presence[data-online="1"]{animation:acct-glow 2.4s ease-in-out infinite}
+ html:not([data-motion=off]) body.acct .account-details[open]>*:not(summary){animation:acct-rise .6s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct .detail-list article{animation:acct-rise .6s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial::before{animation:acct-reveal 1.6s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button{animation:acct-dial-pop .7s var(--spring) backwards}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(1){animation-delay:278ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(2){animation-delay:306ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(3){animation-delay:334ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(4){animation-delay:362ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(5){animation-delay:390ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(6){animation-delay:418ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(7){animation-delay:446ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(8){animation-delay:474ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(9){animation-delay:502ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(10){animation-delay:530ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(11){animation-delay:558ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(12){animation-delay:586ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(13){animation-delay:614ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(14){animation-delay:642ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(15){animation-delay:670ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(16){animation-delay:698ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(17){animation-delay:726ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(18){animation-delay:754ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(19){animation-delay:782ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(20){animation-delay:810ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(21){animation-delay:838ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(22){animation-delay:866ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(23){animation-delay:894ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-dial button:nth-child(24){animation-delay:922ms}
+ html:not([data-motion=off]) body.acct #visitAnalytics .analytics-center strong{animation:acct-pan 8s linear infinite}
+ html:not([data-motion=off]) body.acct #analyticsPeople>li,html:not([data-motion=off]) body.acct #personalLinks>li{animation:acct-rise .6s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct .language-list button{animation:acct-rise .8s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct .language-list button:nth-child(1){animation-delay:.15s}
+ html:not([data-motion=off]) body.acct .language-list button:nth-child(2){animation-delay:.22s}
+ html:not([data-motion=off]) body.acct .language-list button:nth-child(3){animation-delay:.29s}
+ html:not([data-motion=off]) body.acct .language-list button:nth-child(4){animation-delay:.36s}
+ html:not([data-motion=off]) body.acct .language-list button:nth-child(5){animation-delay:.43s}
+ html:not([data-motion=off]) body.acct .cover-photo::before{animation:acct-kenburns 22s ease-in-out infinite alternate}
+ html:not([data-motion=off]) body.acct .auth-intro::before{animation:acct-spin 22s linear infinite}
+ html:not([data-motion=off]) body.acct #signupIdentity,html:not([data-motion=off]) body.acct #signupStudy{animation:acct-slide .7s var(--expo) backwards}
+ html:not([data-motion=off]) body.acct dialog[open]{animation:acct-dialog .7s var(--expo)}
+ html:not([data-motion=off]) body.acct dialog[open]::backdrop{animation:acct-fade .5s ease-out both}
+ html:not([data-motion=off]) body.acct .fx-ripple{animation:acct-ripple .8s var(--expo) forwards}
+ @media(hover:hover){
+  html:not([data-motion=off]) body.acct .primary:not(:disabled):hover::after{animation:acct-shine .9s ease-out}
+  html:not([data-motion=off]) body.acct .member-card:hover .card-front::before{animation:acct-holo 2.2s ease-in-out infinite}
+  html:not([data-motion=off]) body.acct .language-list button:hover span{translate:6px 0}
+ }
+}
+@keyframes acct-drop{from{opacity:0;transform:translate3d(0,-26px,0) scale(.97);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes acct-rise{from{opacity:0;transform:translate3d(0,34px,0) scale(.975);filter:blur(10px)}60%{filter:blur(0)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes acct-toast{from{opacity:0;transform:translate3d(0,-22px,0) scale(.92)}to{opacity:1;transform:none}}
+@keyframes acct-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-4deg)}}
+@keyframes acct-pan{to{background-position:-220% 0}}
+@keyframes acct-ang{to{--ang:360deg}}
+@keyframes acct-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes acct-glow{0%,100%{text-shadow:0 0 6px #2fd8a8}50%{text-shadow:0 0 18px #2fd8a8}}
+@keyframes acct-pop{from{opacity:0;transform:scale(.4) rotate(-16deg)}to{opacity:1;transform:none}}
+@keyframes acct-shine{0%,60%{background-position:220% 0}100%{background-position:-120% 0}}
+@keyframes acct-holo{0%,35%{background-position:-140% 0}100%{background-position:240% 0}}
+@keyframes acct-unfold{from{opacity:0;transform:translate3d(0,-14px,0) scaleY(.88);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes acct-dial-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.2)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes acct-reveal{from{--reveal:0deg}to{--reveal:360deg}}
+@keyframes acct-kenburns{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.14) translate3d(-2%,-2%,0)}}
+@keyframes acct-slide{from{opacity:0;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
+@keyframes acct-dialog{from{opacity:0;transform:translate3d(0,40px,0) scale(.9);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes acct-fade{from{opacity:0}to{opacity:1}}
+@keyframes acct-ripple{to{transform:scale(1);opacity:0}}
+
+/* Use the timetable palette across the account and administration pages. */
+html[data-account-color] body.acct {
+  color-scheme: inherit;
+  color: var(--ink);
+  --background: var(--bg);
+  --surface: var(--s);
+  --surface-glass: color-mix(in srgb, var(--s) 86%, transparent);
+  --field: var(--bg);
+  --ink: var(--t);
+  --muted: var(--m);
+  --border: var(--l);
+  --accent: var(--a);
+  --accent-2: var(--icon-color);
+  --accent-3: var(--lec);
+  --on-accent: var(--ao);
+  --tint: var(--s2);
+  --warm: color-mix(in srgb, var(--indicator-color) 12%, var(--s));
+  --dial: var(--a);
+  --dial-sel: var(--indicator-color);
+  --grad: linear-gradient(120deg, var(--accent), color-mix(in srgb, var(--accent) 84%, var(--ink)));
+}
+html[data-account-color="light"] { color-scheme: light; }
+html[data-account-color="dark"] { color-scheme: dark; }
+body.acct .auth-intro, body.acct .card-front, body.acct .card-back {
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--accent) 18%, var(--tint)));
+}
+body.acct .auth-intro::before {
+  background: conic-gradient(from 0deg at 35% 65%, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+}
+body.acct .auth-intro p, body.acct .presence { color: var(--muted); }
+body.acct .auth-intro .signup-progress li { color: var(--ink); background: var(--tint); border-color: var(--border); }
+body.acct .auth-intro .signup-progress li[aria-current=step] {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+body.acct .card-front::before, body.acct .card-back::before {
+  background-image: linear-gradient(115deg, transparent 30%, #ffffff2e 46%, color-mix(in srgb, var(--accent) 25%, transparent) 52%, transparent 72%);
+}
+body.acct .card-front::after, body.acct .card-back::after {
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent), transparent 68%);
+}
