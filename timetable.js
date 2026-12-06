@@ -675,7 +675,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-06.5';
+const APP_RELEASE='2026-12-06.6';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};
@@ -906,7 +906,8 @@ const backgroundEffects=(()=>{
  const canvas=$('backgroundEffects'),motion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
  let frame=0,last=0,elapsed=0,scenes=[],wheatSprite=null,snowSprites={},resizeTimer=0,maskFrame=0;
  const labels={none:'effectNone',snow:'effectSnow',wheat:'effectWheat',aurora:'effectAurora',waves:'effectWaves',stars:'effectStars'};
- const still=()=>state.appearance.effectMotion==='still'||state.appearance.effectMotion==='auto'&&!!motion?.matches;
+ const mobile=matchMedia('(max-width: 820px), (pointer: coarse)');
+ const still=()=>state.appearance.effectMotion==='still'||state.appearance.effectMotion==='auto'&&(motion?.matches||mobile.matches);
  function stop(){cancelAnimationFrame(frame);cancelAnimationFrame(maskFrame);frame=0;maskFrame=0;last=0}
  function wheat(){
   if(wheatSprite)return wheatSprite;
@@ -1386,7 +1387,7 @@ setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{documen
 
   /* Волна от точки нажатия на кнопках */
   addEventListener('pointerdown',e=>{
-   if(calm()||(e.pointerType==='mouse'&&e.button!==0))return;
+   if(calm()||e.pointerType!=='mouse'||e.button!==0)return;
    const el=e.target&&e.target.closest?e.target.closest('button'):null;
    if(!el||el.querySelector('.fx-ripple')||el.disabled||el.hidden||el.closest('.sheet-grip')||el.matches('.footer .credit'))return;
    const r=el.getBoundingClientRect();if(!r.width)return;

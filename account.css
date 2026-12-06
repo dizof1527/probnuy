@@ -690,7 +690,6 @@ body.acct #cropPreview{border:3px solid transparent;background:linear-gradient(v
    АНИМАЦИИ (только если движение не отключено)
    ===================================================================== */
 @media(prefers-reduced-motion:no-preference){
- html:not([data-motion=off]) body.acct{--m:1}
  html:not([data-motion=off]) body.acct .site-header{animation:acct-drop .9s var(--expo) backwards}
  html:not([data-motion=off]) body.acct .brand img{animation:acct-float 5.5s ease-in-out infinite}
  html:not([data-motion=off]) body.acct .brand span{animation:acct-pan 9s linear infinite}
@@ -851,4 +850,27 @@ body.acct .card-front::after, body.acct .card-back::after {
   body.acct .profile-fields > :not(legend) { grid-column: 1; }
   body.acct .course-options button { white-space: nowrap; }
   body.acct #profileSave { justify-self: stretch; }
+}
+
+@media (max-width: 820px), (pointer: coarse) {
+  body.acct::before {
+    inset: 0;
+    animation: none;
+    will-change: auto;
+  }
+  body.acct .site-header, body.acct section, body.acct .account-details,
+  body.acct .avatar-crop::backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  body.acct .site-header, body.acct section, body.acct .account-details {
+    background: var(--surface);
+    box-shadow: none;
+  }
+  html body.acct :is(.brand img,.brand span,#profileRole,.presence,.analytics-center strong),
+  html body.acct :is(#profile,.avatar-frame,.card-front,.card-back,.primary,.cover-photo,.auth-intro,.overline)::before,
+  html body.acct :is(#profile,.primary)::after {
+    animation: none !important;
+  }
+  body.acct .member-card { will-change: auto; }
 }
