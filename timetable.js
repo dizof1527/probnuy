@@ -692,7 +692,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-06.11';
+const APP_RELEASE='2026-12-06.12';
 const SCHEDULE_RELEASE='2026-11-24';
 const SUPPORT_LINKS={telegram:'https://t.me/csenchis',max:'https://max.ru/u/f9LHodD0cOLBig0ncSmZu-eTLwPD-Hm-RjLt9f2f7IFpYJJtNziGpqJPshc'};
 const jsonRead=(key,fallback)=>{try{return JSON.parse(read(key))??fallback}catch{return fallback}};
@@ -862,7 +862,39 @@ function releaseNotesMarkup(){
 };
  const [heading,...items]=translations[state.lang]||translations.ru;
  const dateFormat=new Intl.DateTimeFormat(LOCALES[state.lang],{day:'numeric',month:'long',timeZone:'UTC'});
- const days=[['2026-11-24',items.slice(0,3)],['2026-11-23',items.slice(3)]];
+ const decemberNotes={
+  "ru": [
+    "После входа и первого открытия расписания с интернетом его сохранённую версию можно открыть без сети в том же браузере, пока действует сессия.",
+    "Расписание загружается быстрее. При временном сбое сайт автоматически повторяет запрос.",
+    "На телефоне поля анкеты занимают всю ширину. Улучшили отображение подписей и значков в расписании.",
+    "Регистрация и настройки профиля используют цвета выбранной темы расписания."
+  ],
+  "en": [
+    "After signing in and opening the timetable online, you can reopen the saved version offline in the same browser while your session is valid.",
+    "The timetable loads faster and automatically retries after a temporary error.",
+    "Profile fields use the full width on phones. Timetable labels and icons display more reliably.",
+    "Sign-up and profile settings use the selected timetable theme."
+  ],
+  "fr": [
+    "Après connexion et ouverture de l’emploi du temps en ligne, la version enregistrée reste accessible hors ligne dans le même navigateur tant que la session est valide.",
+    "L’emploi du temps se charge plus vite et le site réessaie automatiquement en cas d’erreur temporaire.",
+    "Sur téléphone, les champs du profil occupent toute la largeur. Les libellés et les icônes de l’emploi du temps s’affichent mieux.",
+    "L’inscription et les paramètres du profil reprennent les couleurs du thème choisi."
+  ],
+  "es": [
+    "Tras iniciar sesión y abrir el horario con conexión, puedes volver a abrir la versión guardada sin conexión en el mismo navegador mientras la sesión siga activa.",
+    "El horario se carga más rápido y el sitio reintenta automáticamente si hay un error temporal.",
+    "En el móvil, los campos del perfil ocupan todo el ancho. Mejoramos la visualización de los textos e iconos del horario.",
+    "El registro y los ajustes del perfil usan los colores del tema seleccionado."
+  ],
+  "pt": [
+    "Depois de iniciar sessão e abrir o horário com Internet, pode reabrir a versão guardada offline no mesmo navegador enquanto a sessão estiver ativa.",
+    "O horário carrega mais depressa e o site volta a tentar automaticamente em caso de erro temporário.",
+    "No telemóvel, os campos do perfil ocupam toda a largura. Melhorámos a apresentação dos textos e ícones do horário.",
+    "O registo e as definições do perfil usam as cores do tema selecionado."
+  ]
+};
+ const days=[['2026-12-06',decemberNotes[state.lang]||decemberNotes.ru],['2026-11-24',items.slice(0,3)],['2026-11-23',items.slice(3)]];
  return `<section class="release-notes"><h3>${esc(heading)}</h3>${days.map(([date,lines])=>`<h4><time datetime="${date}">${esc(dateFormat.format(new Date(date)))}</time></h4><ul>${lines.map(line=>`<li>${esc(line)}</li>`).join('')}</ul>`).join('')}</section>`;
 }
 function renderFreshness(){
