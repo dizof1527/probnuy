@@ -194,7 +194,7 @@
     banner.hidden=false;
     banner.querySelector('strong').textContent='Офлайн · сохранённое расписание';
     banner.querySelector('a').hidden=true;
-    await loadScript('./timetable.js?v=2026-12-06.14');
+    await loadScript('./timetable.js?v=2026-12-12.1');
     if(activeUser!==session.user.id)return false;
     revealTimetable();
     window.addEventListener('online',()=>location.reload(),{once:true});
@@ -229,7 +229,7 @@
       if(access!=='ready'){cloud.clearOfflineTimetable();goToAccount(access);return}
       showProgress(.42);
       stage = 'данные расписания';
-      const [{data,error},{data:personal},cards,layoutAccess,ownerResult]=await Promise.all([
+      const [{data,error,status},{data:personal},cards,layoutAccess,ownerResult]=await Promise.all([
         startupRpc('bgau_read_timetable'),
         startupRpc('bgau_personal_timetable_menu'),
         startupRpc('bgau_member_cards',{ids:[session.user.id]}),
@@ -240,6 +240,7 @@
       window.bgauCoffeePreview=owner;
       const entries = Array.isArray(personal) ? personal : [];
       const entry = entries.find(item => item.owner_id === session.user.id);
+      if(error && (status===0 || status>=500) && await openOfflineTimetable(session))return;
       if(error)throw error;
       if(!data?.schedule?.groups)throw new Error('Timetable unavailable');
       activeUser=session.user.id;
@@ -302,7 +303,7 @@
       window.bgauTimetablePayload=data.schedule;
       showProgress(.76);
       stage = 'интерфейс расписания';
-      await loadScript('./timetable.js?v=2026-12-06.14');
+      await loadScript('./timetable.js?v=2026-12-12.1');
       if(!document.getElementById('appTitle').textContent)throw new Error('Timetable did not render');
       showProgress(1);
       cloud.showDailyTraffic(document.querySelector('#appShell .daily-traffic'));

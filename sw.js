@@ -1,7 +1,7 @@
 /* Offline support for GitHub Pages, including repositories in a subdirectory. */
 const ROOT=new URL('./',self.location.href);
 const PREFIX='bashgau:'+ROOT.pathname+':';
-const RELEASE='2026-12-06.14';
+const RELEASE='2026-12-12.1';
 const CACHE=PREFIX+RELEASE;
 const APP=new URL('index.html',ROOT).href;
 const ASSETS=['manifest.webmanifest','icon.png','icon-192.png','account.html','account-cover.jpg','teacher.html','personal.html',
@@ -9,10 +9,13 @@ const ASSETS=['manifest.webmanifest','icon.png','icon-192.png','account.html','a
  ...['supabase-client.js','timetable-gate.js','timetable.js','account.js','account-language.js','account.css','teacher.js','personal.js'].map(path=>path+'?v='+RELEASE)].map(path=>new URL(path,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- const response=await fetch(new Request(APP,{cache:'reload'}));
- if(!response.ok)throw new Error('The timetable could not be saved');
- await cache.put(APP,response);
- await Promise.allSettled(ASSETS.map(async url=>{const res=await fetch(new Request(url,{cache:'reload'}));if(res.ok)await cache.put(url,res)}));
+ const files=[APP,...ASSETS];
+ // Commit only a complete release. A failed install leaves the active worker intact.
+ await cache.addAll(files.map(url=>new Request(url,{cache:'reload'})));
+ for(const url of files.filter(url=>url.endsWith('.html'))){
+  const html=await (await cache.match(url)).text();
+  if(!html.includes('?v='+RELEASE))throw new Error('Mixed release: '+url);
+ }
  await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -21,18 +24,25 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
- if(request.method!=='GET'||url.origin!==ROOT.origin)return;
- const isApp=request.mode==='navigate'&&(url.pathname===ROOT.pathname||url.pathname===new URL(APP).pathname);
- if(isApp){event.respondWith((async()=>{
-  const cache=await caches.open(CACHE),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),4500);
-  try{const response=await fetch(request,{cache:'no-cache',signal:controller.signal});if(!response.ok)throw new Error('Timetable unavailable');await cache.put(APP,response.clone());return response}
-  catch{const saved=await cache.match(APP);return saved||new Response('Open the timetable once while online to save it for offline use.',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8'}})}
-  finally{clearTimeout(timeout)}
- })());return}
- if(ASSETS.includes(url.href))event.respondWith((async()=>{
-  const cache=await caches.open(CACHE);
-  try{const response=await fetch(request);if(!response.ok)throw new Error('Asset unavailable');await cache.put(request,response.clone());return response}
-  catch{return await cache.match(request)||Response.error()}
+ if(request.method!=='GET'||url.origin!==ROOT.origin||request.cache==='no-store')return;
+ const page=request.mode==='navigate';
+ const key=page?(url.pathname===ROOT.pathname?APP:url.origin+url.pathname):url.href;
+ if(key!==APP&&!ASSETS.includes(key))return;
+ event.respondWith((async()=>{
+  const saved=await caches.match(key,{cacheName:CACHE}).catch(()=>null);
+  if(!saved)return fetch(request);
+  if(!page&&url.searchParams.get('v')===RELEASE)return saved;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
+  try{
+   const response=await fetch(request,{cache:'no-cache',signal:controller.signal});
+   if(!response.ok||response.redirected)return saved;
+   if(page&&!(await response.clone().text()).includes('?v='+RELEASE)){
+    self.registration.update().catch(()=>{});
+    return saved;
+   }
+   return response;
+  }catch{return saved}
+  finally{clearTimeout(timer)}
  })());
 });
 
