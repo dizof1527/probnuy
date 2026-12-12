@@ -1,4 +1,5 @@
 const READY_THEMES=[
+ {id:'liquid',names:Array(5).fill('Liquid Glass'),bg:'#101932',a:'#bceeff',icon:'#cbf4ff',lec:'#9cdcff',prac:'#82f5cd',indicator:'#ffd790'},
  {id:'graphite',names:['Графит · как сейчас','Graphite · default','Grafito · predeterminado','Graphite · par défaut','Grafite · padrão'],bg:'#171a1f',a:'#a8bdd8',indicator:'#ffb454'},
  {id:'agro',names:['Агро','Agro','Agro','Agro','Agro'],bg:'#f3f6f1',a:'#ffd23f',icon:'#14803c',lec:'#2754d7',prac:'#14803c',indicator:'#b34718'},
  {id:'cyber',names:['Кибер','Cyber','Ciber','Cyber','Cyber'],bg:'#0a0d1c',a:'#38e1ff',lec:'#7aa2ff',prac:'#c58bff',indicator:'#ffb454'},

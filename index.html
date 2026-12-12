@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1f">
-<meta name="app-version" content="2026-12-12.1">
+<meta name="app-version" content="2026-12-12.2">
 <script>
 // Check for repairs even when the authentication scripts fail to start.
 if (location.protocol==='https:' && 'serviceWorker' in navigator)
@@ -21,9 +21,9 @@ if (location.protocol==='https:' && 'serviceWorker' in navigator)
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Расписание БашГАУ</title>
 <script defer data-online-feature src="./vendor/supabase-2.119.2.js"></script>
-<script defer data-online-feature src="./supabase-client.js?v=2026-12-12.1"></script>
-<link rel="preload" as="script" data-online-feature href="./timetable.js?v=2026-12-12.1">
-<script defer data-online-feature src="./timetable-gate.js?v=2026-12-12.1"></script>
+<script defer data-online-feature src="./supabase-client.js?v=2026-12-12.2"></script>
+<link rel="preload" as="script" data-online-feature href="./timetable.js?v=2026-12-12.2">
+<script defer data-online-feature src="./timetable-gate.js?v=2026-12-12.2"></script>
 <style>
 :root{--ease:cubic-bezier(.22,1,.36,1);--sidebar:228px}
 *{box-sizing:border-box}html{background:var(--bg);color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 var(--f);min-height:100dvh;transition:background-color .35s,color .35s}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{transition:background-color .25s,border-color .25s,color .25s,transform .35s var(--ease)}button:active{transform:scale(.975)}button:disabled{opacity:.3;cursor:default;transform:none}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:4px}button[aria-pressed=true]{font-weight:700}[hidden]{display:none!important}svg{flex:none}::selection{background:var(--a);color:var(--ao)}
@@ -1193,7 +1193,82 @@ html[data-motion=off] .private-wallpaper img:first-child{opacity:1}
   }
 }
 </style>
-<script src="./schedule-palette.js"></script>
+<script src="./schedule-palette.js?v=2026-12-12.2"></script>
+<style>
+@media(max-width:760px){
+ body{--frost:color-mix(in srgb,var(--s) 82%,transparent);--rim:color-mix(in srgb,var(--t) 16%,transparent)}
+ #dayNav,#footer,#modal .panel{
+  background:linear-gradient(145deg,#ffffff13,transparent 45%),var(--frost);
+  border:1px solid var(--rim);box-shadow:inset 0 1px #ffffff38,0 12px 30px #0002;
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+ }
+ #dayNav{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:5px;border-radius:25px;touch-action:pan-x pinch-zoom}
+ #dayNav button{min-width:0;min-height:72px;height:auto;padding:7px 0;background:transparent;color:var(--t);border:0;box-shadow:none;animation:none;transform:none;gap:4px}
+ #dayNav button.on,#dayNav button.on small,#dayNav button.on span{color:var(--ao)}
+ #dayNav button small{font-size:21px}
+ #dayNav button .day-dots{max-width:90%;overflow:hidden}
+ #dayNav::before{content:"";position:absolute;z-index:-1;inset:5px auto 5px 5px;width:calc((100% - 10px)/6);border-radius:20px;
+  background:radial-gradient(ellipse at var(--glint,25%) 0%,#ffffff66,transparent 60%),var(--a);
+  box-shadow:inset 0 1px 2px #fff9,0 5px 13px #0002;transform:translateX(var(--day-x,0%));transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+ #dayNav.tracking::before{transition:none}
+ #dayNav{touch-action:pinch-zoom}
+ #dayNav.expanded button{min-height:105px}
+ #dayNav.expanded button>span.week-detail{display:grid}
+ #dayNav:not(.expanded) button>span.week-detail{display:none}
+ #dayNav button:not(.on) .week-detail{color:var(--t)}
+ #dayNav button.on .week-detail b{color:var(--ao)}
+ #dayNav.expanded .week-detail b{font-weight:650}
+ #dayNav button.on .day-dots i{background:var(--ao)}
+ #dayNav button.on .week-detail,#dayNav button.on .week-detail b{opacity:1}
+ .week-detail{display:none}
+ #dayNav.expanded button .day-dots{display:none}
+ #dayNav.expanded .week-detail{display:grid;gap:3px;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums}
+ #dayNav.expanded .week-detail b{font-size:clamp(10px,2.9vw,13px)}
+ #cards{touch-action:pan-y pinch-zoom}
+ #cards .card{border-radius:23px;border:1px solid var(--rim);background:color-mix(in srgb,var(--s) 94%,var(--t));box-shadow:inset 0 1px #ffffff12,0 6px 16px #0001}
+ #cards .card-button{padding:17px;background:transparent}
+ #cards .title{font-size:clamp(18px,5vw,22px);line-height:1.23;letter-spacing:-.025em;color:var(--t)}
+ #cards .time-block b{font-size:23px;font-variant-numeric:tabular-nums}
+ #cards .lesson-meta{font-size:14px;color:var(--m)}
+ #footer{touch-action:none;inset:auto 12px calc(10px + env(safe-area-inset-bottom));width:auto;max-width:none;border-radius:26px;padding:7px 4px;transform:none}
+ #footer button{border-radius:19px;min-height:48px}
+ #footer button[aria-expanded=true]{background:var(--s2);color:var(--a)}
+ #modal .panel{border-radius:28px 28px 0 0;background-color:color-mix(in srgb,var(--s) 68%,transparent)}
+ #modal :is(.choice,.menu-item,.group-item){border-radius:17px;border-color:var(--rim);background:var(--s2)}
+ #modal :is(.choice,.menu-item,.group-item):is(.on,.active,[aria-pressed=true]){background:var(--a);color:var(--ao)}
+ #modal.drag-open .panel{animation:none!important;transition:none!important;transform:translateY(var(--pull))!important}
+ #modal.drag-open{animation:none!important}
+ @media(prefers-reduced-motion:reduce){#dayNav::before{transition:none}}
+ html[data-motion=off] #dayNav::before{transition:none}
+}
+</style>
+<style>
+.liquid-select{display:flex;align-items:center;gap:14px;width:100%;margin-bottom:14px;padding:14px 18px;font-size:18px;font-weight:700;color:white;border:1px solid #ffffff72;border-radius:22px;background:radial-gradient(ellipse at 85% 115%,#42bfca,transparent 58%),linear-gradient(115deg,#182854,#5147ac 60%,#222c68);box-shadow:inset 0 1px 3px #ffffff78}
+.liquid-select::before{content:'';width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 30% 16%,white,transparent 25%),linear-gradient(155deg,#ffffff75,transparent 50%,#6be1fc);box-shadow:inset 0 0 4px white,0 4px 10px #09154088}
+.liquid-select[aria-pressed=true]::after{content:'✓';margin-left:auto}
+html[data-liquid] body::before{inset:0;animation:none;filter:none;opacity:1;transform:none;z-index:-1;background:
+ radial-gradient(ellipse 80% 47% at 105% 32%,#784dca 0%,transparent 85%),
+ radial-gradient(ellipse 72% 45% at -8% 62%,#087e91 0%,transparent 92%),
+ radial-gradient(ellipse 95% 35% at 12% 0%,#315fa6,transparent 85%),
+ radial-gradient(ellipse 80% 45% at 85% 105%,#385cb1,transparent 90%),#0a142d}
+html[data-liquid] :is(#appShell,.workspace,.agenda,.schedule-toolbar,.header){background:transparent}
+html[data-liquid] :is(#dayNav,#footer,#modal .panel,#cards .card,.weekbar,.subgroups,.icon,.pill,.data-info,.group-monogram,.current-panel,.sidebar){
+ background:linear-gradient(130deg,#ffffff20,transparent 44%,#b5eeff0e),#0b183c55;
+ border:1px solid #e4faff50;border-top-color:#fff9;border-bottom-color:#bdeaff40;
+ box-shadow:inset 0 1px 2px #ffffff42,inset 0 -1px 3px #aae7ff26,0 9px 26px #050d292b;
+ -webkit-backdrop-filter:blur(19px) saturate(155%);backdrop-filter:blur(19px) saturate(155%)}
+html[data-liquid] #cards .card{border-radius:26px;background:linear-gradient(125deg,#ffffff18,transparent 54%),#101c36a8}
+html[data-liquid] #cards .card-button{background:transparent}
+html[data-liquid] #cards .lesson-meta,html[data-liquid] #cards .time-block small{color:#dbe9fc}
+html[data-liquid] #footer{background:linear-gradient(160deg,#ffffff28,transparent 58%),#0b193982}
+html[data-liquid] #modal .panel{background-color:#0f1a37c9}
+html[data-liquid] #modal :is(.menu-item,.choice,.group-item):not(.on,.active,[aria-pressed=true]){background:#ffffff10}
+@media(max-width:760px){
+ html[data-liquid] #dayNav::before{background:radial-gradient(ellipse at var(--glint) 0%,#fffd,transparent 52%),linear-gradient(145deg,#fff5,#adf0ff44 48%,#b5dcff80);box-shadow:inset 0 0 1px 1px #fff9,inset 0 -3px 6px #cbfaff55,0 5px 15px #0411314d}
+ html[data-liquid] #dayNav button.on,html[data-liquid] #dayNav button.on :is(span,small,b){color:white;text-shadow:0 1px 4px #0a214c}
+ html[data-liquid] #dayNav button.on .day-dots i{background:white}
+}
+</style>
 </head>
 <body>
 <canvas id="backgroundEffects" class="background-effects" aria-hidden="true" hidden></canvas>

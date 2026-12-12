@@ -189,6 +189,71 @@ function renderWeekOverview(counts=weekLessonCounts()){
  $('weekOverviewPanel').innerHTML=`<h3>${esc(t('weekLoad'))}</h3><div class="week-stat"><strong>${total}</strong><span>${esc(t('classesUnit'))}</span></div><div class="week-chart">${counts.map((n,i)=>`<button class="${state.day===i+1?'on':''}" data-action="day" data-value="${i+1}" aria-label="${esc(I18N[state.lang].longDays[i]+', '+t('dayClasses',{n}))}" aria-pressed="${state.day===i+1}"><span class="bar-count">${n}</span><span class="bar" style="--bar:${Math.max(4,Math.round(n/max*64))}px" aria-hidden="true"></span><small>${esc(I18N[state.lang].shortDays[i])}</small></button>`).join('')}</div><p class="week-caption">${esc(t('weekCaption'))}</p>`;
 }
 let renderedLanguage;
+const glassPhone=matchMedia('(max-width:760px)');
+let expandedWeek=false;
+function positionDay(index){
+ const nav=$('dayNav');
+ nav.style.setProperty('--day-x',Math.max(0,Math.min(5,index))*100+'%');
+ nav.style.setProperty('--glint',25+index*10+'%');
+}
+function syncGlassWeek(){
+ const nav=$('dayNav'),week=$('footer').querySelector('[data-action="week"]');
+ positionDay(state.day-1);
+ nav.classList.toggle('expanded',expandedWeek&&glassPhone.matches);
+ if(!week)return;
+ week.querySelector('span').textContent=glassPhone.matches?({ru:'Неделя',en:'Week',es:'Semana',fr:'Semaine',pt:'Semana'}[state.lang]||t('weekOverview')):t('weekOverview');
+ week.setAttribute('aria-expanded',String(expandedWeek&&glassPhone.matches));
+ if(!expandedWeek||!glassPhone.matches){
+  nav.querySelectorAll('.week-detail').forEach(detail=>{
+   detail.parentElement.setAttribute('aria-label',detail.dataset.original);
+   detail.remove();
+  });
+  return;
+ }
+ const counts=weekLessonCounts();
+ nav.querySelectorAll('button').forEach((btn,i)=>{
+  const first=matchingRows(state.week,i+1,'')[0]?.[9]||'—';
+  let detail=btn.querySelector('.week-detail');
+  if(!detail){detail=document.createElement('span');detail.className='week-detail';detail.dataset.original=btn.getAttribute('aria-label')||'';btn.append(detail)}
+  detail.textContent=counts[i];
+  const time=document.createElement('b');time.textContent=first;detail.append(time);
+  btn.setAttribute('aria-label',I18N[state.lang].longDays[i]+', '+t('dayClasses',{n:counts[i]})+', '+first);
+ });
+}
+function toggleGlassWeek(){
+ expandedWeek=!expandedWeek;syncGlassWeek();
+ if(expandedWeek)$('dayNav').scrollIntoView({block:'nearest',behavior:reducedMotion()?'instant':'smooth'});
+}
+glassPhone.addEventListener('change',()=>{expandedWeek=false;syncGlassWeek()});
+function groupDrops(){
+ const title=$('groupButton').querySelector('strong');
+ if(!glassPhone.matches||!title||reducedMotion()||!title.animate)return;
+ const box=title.getBoundingClientRect(),nav=$('dayNav').getBoundingClientRect();
+ if(box.top<0||nav.top>innerHeight)return;
+ const letters=Array.from(title.textContent);
+ letters.forEach((letter,i)=>{
+  if(!letter.trim())return;
+  const x=box.left+box.width*(i+.5)/letters.length;
+  const drop=document.createElement('span');drop.textContent=letter;
+  drop.style.cssText='position:fixed;pointer-events:none;z-index:10000;color:var(--a);font-weight:800;left:'+x+'px;top:'+box.top+'px';
+  document.body.append(drop);
+  const fall=drop.animate([{transform:'translate(-50%,0)'},{transform:'translate(-50%,'+(nav.top-box.top)+'px) scale(.5,1.3)',opacity:.5}],{duration:320,delay:180+i*28,easing:'ease-in',fill:'both'});
+  fall.onfinish=()=>{
+   drop.style.cssText='position:fixed;pointer-events:none;z-index:10000;width:18px;height:7px;border-radius:100%;border:1px solid var(--a);left:'+(x-9)+'px;top:'+nav.top+'px';
+   fall.cancel();drop.textContent='';
+   drop.animate([{transform:'scale(.3)'},{transform:'scale(2.6)',opacity:0}],320).onfinish=()=>drop.remove();
+  };
+ });
+}
+function revealGroup(){
+ if(!glassPhone.matches||reducedMotion())return;
+ const title=$('groupButton').querySelector('strong');
+ title?.animate?.([{opacity:0},{opacity:1}],{delay:400,duration:350,fill:'backwards'});
+ for(const card of $('cards').querySelectorAll('.lesson-top')){
+  const label=document.createElement('span');label.className='subgroup-label';label.textContent=DATA.labels[state.group];card.append(label);
+  label.animate([{opacity:0},{opacity:1,offset:.24},{opacity:1,offset:.82},{opacity:0}],{delay:400,duration:2100,fill:'backwards'}).onfinish=()=>label.remove();
+ }
+}
 function render(animate=false){
  $('curatorHome').hidden=!window.bgauCuratorGroup||!!window.bgauStudentPreview;
  if(!$('curatorHome').hidden)$('curatorHome').textContent='Моя группа · '+DATA.labels[window.bgauCuratorGroup];
@@ -224,6 +289,7 @@ function render(animate=false){
  $('lessonSearch').placeholder=t('searchPlaceholder');$('lessonSearch').setAttribute('aria-label',t('searchPlaceholder'));
  $('footer').innerHTML=[['today','schedule','today'],['week','week','weekOverview'],['share','share','share'],['menu','menu','menu']].map(([action,icon,label])=>`<button class="${action==='today'&&state.week===realWeek&&state.day===Math.min(realDay,6)&&!state.query?'active':''}" data-action="${action}"><b>${uiIcon(icon)}</b><span>${esc(t(label))}</span></button>`).join('')+'<span class="credit">by csenchis</span>';
  $('prevWeek').disabled=state.week===1;$('nextWeek').disabled=state.week===MAX_WEEK;
+ syncGlassWeek();
  $('prevWeek').setAttribute('aria-label',t('previousWeek'));$('nextWeek').setAttribute('aria-label',t('nextWeek'));$('weekLabel').setAttribute('aria-label',t('weekSelector'));
  $('dayNav').setAttribute('aria-label',t('weekNavigation'));$('clearSearchButton').setAttribute('aria-label',t('clearSearch'));$('closeModalButton').setAttribute('aria-label',t('closed'));
  refreshOfflineHint();renderStatus();renderWeekOverview(weekCounts);renderCards(animate);renderUtilities();$('subgroups').setAttribute('aria-label',t('filterLabel'));
@@ -472,12 +538,15 @@ function teacherScheduleText(){
 function selectLanguage(code){if(!I18N[code])return;state.lang=code;state.languageChosen=true;save('bashgau_lang_v1',code);$('onboard').hidden=true;closeModal();render()}
 function selectGroup(key){
  if(!DATA.groups[key])return;
+ const changed=key!==state.group;
+ if(changed)groupDrops();
  state.group=key;
  if(!inPersonalGroup() && !window.bgauStudentPreview && key!==window.bgauSandbox){save('bash_grp',key);rememberRecent(key)}
  state.subgroup=Object.hasOwn(state.subgroupPrefs,key)?validSubgroup(state.subgroupPrefs[key]):0;
  if(!inPersonalGroup() && !window.bgauStudentPreview && state.group!==window.bgauSandbox)save('aip_sg',state.subgroup);
  state.openCard=-1;state.groupQuery='';state.query='';$('lessonSearch').value='';
  if(state.modal)closeModal();render(true);
+ if(changed)revealGroup();
 }
 function toggleLesson(index){
  const row=matchingRows()[index];
@@ -507,7 +576,11 @@ function revealChoices(){
  if(!reducedMotion() && list?.animate)list.animate([{opacity:.4,translate:'0 4px'},{opacity:1,translate:'0 0'}],
    {duration:190,easing:'ease-out'});
 }
-function setDay(day){state.day=+day;state.openCard=-1;render(true)}
+function setDay(day){
+ const delta=+day-state.day;
+ expandedWeek=false;state.day=+day;state.openCard=-1;render(!glassPhone.matches);
+ if(delta&&glassPhone.matches&&!reducedMotion())$('cards').animate([{transform:'translateX('+Math.sign(delta)*24+'px)',opacity:.65},{transform:'none',opacity:1}],{duration:300,easing:'ease-out'});
+}
 function setWeek(week){state.week=Math.max(1,Math.min(MAX_WEEK,+week));state.openCard=-1;render(true)}
 function setSubgroup(subgroup){
  state.subgroup=validSubgroup(subgroup);if(!inPersonalGroup() && !window.bgauStudentPreview && state.group!==window.bgauSandbox)save('aip_sg',state.subgroup);state.openCard=-1;
@@ -618,7 +691,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  case 'copyDiagnostic':await copyText([t('app'),DATA.labels[state.group],t('week',{n:state.week}),subgroupName(),APP_RELEASE].join(' · '));break;
  case 'prevWeek':setWeek(state.week-1);break;case 'nextWeek':setWeek(state.week+1);break;
  case 'day':setDay(value);break;case 'subgroup':setSubgroup(value);break;
- case 'week':openModal('week');break;case 'selectWeek':setWeek(value);closeModal();break;case 'currentWeek':setWeek(currentWeek());closeModal();break;
+ case 'week':if(glassPhone.matches&&target.closest('#footer'))toggleGlassWeek();else openModal('week');break;case 'selectWeek':setWeek(value);closeModal();break;case 'currentWeek':setWeek(currentWeek());closeModal();break;
  case 'today':goToday();break;
  case 'search':$('searchBox').hidden=!$('searchBox').hidden;if(!$('searchBox').hidden)$('lessonSearch').focus();break;
  case 'clearSearch':state.query='';$('lessonSearch').value='';renderCards(true);$('summaryTitle').textContent=localeDate(dateOf(state.week,state.day));renderFilterSummary();break;
@@ -692,7 +765,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-12.1';
+const APP_RELEASE='2026-12-12.2';
 const SITE_UPDATE_DATE='2026-12-06';
 const SITE_UPDATE_LABELS={"ru":"Дата обновления сайта","en":"Site update date","fr":"Date de mise à jour du site","es":"Fecha de actualización del sitio","pt":"Data de atualização do site"};
 const SCHEDULE_RELEASE=SITE_UPDATE_DATE;
@@ -717,6 +790,7 @@ function readyThemeMarkup(){return `<button class="ready-launch" data-action="re
 function toggleReadyThemes(){state.readyThemesOpen=!state.readyThemesOpen;const gallery=$('readyThemeGallery');gallery.hidden=!state.readyThemesOpen;document.querySelector('[data-action="readyThemes"]').setAttribute('aria-expanded',String(state.readyThemesOpen));if(state.readyThemesOpen)gallery.querySelector('button')?.focus({preventScroll:true})}
 function applyReadyTheme(id){
  const p=READY_THEMES.find(item=>item.id===id);if(!p)return;
+ if(id==='liquid')state.appearance.glass=true;
  const colors=id==='graphite'?{background:APPEARANCE_DEFAULTS.background,iconColor:APPEARANCE_DEFAULTS.iconColor,calendarColor:APPEARANCE_DEFAULTS.calendarColor,indicatorColor:APPEARANCE_DEFAULTS.indicatorColor,mode:'system'}:{background:p.bg,iconColor:p.icon||p.a,calendarColor:p.a,indicatorColor:p.indicator,mode:'custom'};
  state.appearance=normalizeAppearance({...state.appearance,...colors,preset:id,paletteSaturation:100,indicatorSaturation:100});jsonSave('bash_appearance_v1',state.appearance);themeApply();
  const scroll=$('modalBody').scrollTop;renderAppearanceSettings();$('modalBody').scrollTop=scroll;document.querySelector(`[data-action="applyReadyTheme"][data-value="${id}"]`)?.focus({preventScroll:true});toast(readyText(4));
@@ -724,6 +798,7 @@ function applyReadyTheme(id){
 
 function applyAppearance(){
  const root=document.documentElement,p=state.appearance||APPEARANCE_DEFAULTS;
+ root.toggleAttribute('data-liquid',p.preset==='liquid'&&p.glass);
  const {light,values}=schedulePalette(p);
  for(const [key,value] of Object.entries(values))root.style.setProperty(key,value);
  root.style.colorScheme=light?'light':'dark';root.dataset.density=p.density;root.dataset.colorMode=p.mode;root.dataset.motion=p.motion?'on':'off';root.toggleAttribute('data-motion-override',p.motion&&read('bgau_force_motion')==='1');root.dataset.glass=p.glass?'on':'off';root.dataset.shadows=p.shadows?'on':'off';
@@ -776,7 +851,7 @@ const THEME_SWATCHES={
 function renderAppearanceSettings(){
  const p=state.appearance,colors={...p,background:appearanceBackground(p)};$('modalTitle').textContent=t('themeSettings');
  const scale=(key,id,label,min,max,step,lo,hi)=>`<div><label class="appearance-label" for="${id}">${esc(t(label))}<output id="${key==='fontSize'?'fontSizeValue':key==='indicatorSaturation'?'indicatorSaturationValue':key+'Value'}" for="${id}">${p[key]}%</output></label><input id="${id}" class="appearance-range" data-appearance="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${p[key]}"><div class="appearance-range-labels"><span>${lo}</span><span>${hi}</span></div></div>`;
- $('modalBody').innerHTML=`<div class="appearance-editor">${privateLayoutOptions()}${readyThemeMarkup()}
+ $('modalBody').innerHTML=`<div class="appearance-editor"><button class="liquid-select" data-action="applyReadyTheme" data-value="liquid" aria-pressed="${state.appearance.preset==='liquid'&&state.appearance.glass}">Liquid Glass</button>${privateLayoutOptions()}${readyThemeMarkup()}
  <div class="theme-demo" id="appearanceLivePreview" role="group" aria-label="${esc(t('effectPreview'))}"><canvas id="effectPreview" aria-hidden="true"></canvas><div class="theme-demo-top"><span>${esc(t('effectPreview'))}</span><span id="effectPreviewCaption"></span></div><div class="theme-demo-calendar" aria-hidden="true">${I18N[state.lang].shortDays.slice(0,3).map((day,i)=>`<span class="${i===1?'on':''}">${esc(day)}</span>`).join('')}</div><div class="theme-sample"><span class="theme-sample-time">10:20<small>11:55</small></span><span class="theme-sample-copy"><small class="theme-sample-now">${esc(t('previewLive'))}</small><strong>${esc(t('previewSubject'))}</strong><small>${uiIcon('pin')}${esc(room('106/6'))}</small></span>${uiIcon('chevronRight')}</div><button class="theme-preview-pause" id="themePreviewPause" data-action="toggleBackgroundMotion" hidden></button></div>
  <div class="theme-tabbar" role="tablist" aria-label="${esc(t('themeSettings'))}">${[['view','appearanceView'],['colors','appearancePalette'],['effects','appearanceDecor']].map(([key,label])=>`<button class="theme-tab" id="appearanceTab-${key}" data-action="appearanceTab" data-value="${key}" role="tab" aria-controls="appearancePane-${key}" aria-selected="false" tabindex="-1">${esc(t(label))}</button>`).join('')}</div>
  <section class="theme-pane" id="appearancePane-view" role="tabpanel" aria-labelledby="appearanceTab-view">
@@ -1297,18 +1372,69 @@ function initializeGestures(){
  modal.addEventListener('click',event=>{if(performance.now()<ignoreUntil){event.preventDefault();event.stopImmediatePropagation()}},true);
  let swipe=null,surfaceIgnoreUntil=0;
  const surface=$('appShell');
- surface.addEventListener('touchstart',event=>{
-  surfaceIgnoreUntil=0;
-  if(event.touches.length!==1||!event.target.closest('.agenda,.day-nav')||event.target.closest('input,textarea,select,.subgroup-tools'))return;
-  swipe={x:event.touches[0].clientX,y:event.touches[0].clientY,at:performance.now()};
- },{passive:true});
- surface.addEventListener('touchend',event=>{
-  if(!swipe)return;const start=swipe;swipe=null;if(!event.changedTouches.length)return;
-  const touch=event.changedTouches[0],dx=touch.clientX-start.x,dy=touch.clientY-start.y;
-  if(performance.now()-start.at>1000||Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.7)return;
-  surfaceIgnoreUntil=performance.now()+350;moveDay(dx<0?1:-1);
- },{passive:true});
- surface.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
+ const nav=$('dayNav'),cards=$('cards'),footer=$('footer');
+ function begin(e){
+  if(e.touches.length!==1){endSwipe(null);return}
+  if(!glassPhone.matches||e.target.closest('input,textarea,select,.subgroup-tools'))return;
+  const zone=e.target.closest('#footer,.agenda,#dayNav');
+  if(!zone)return;
+  const p=e.touches[0];
+  swipe={zone,x:p.clientX,y:p.clientY,dx:0,dy:0};
+ }
+ function track(e){
+  if(!swipe||e.touches.length!==1)return;
+  const p=e.touches[0],s=swipe;
+  s.dx=p.clientX-s.x;s.dy=p.clientY-s.y;
+  if(!s.mode){
+   if(Math.max(Math.abs(s.dx),Math.abs(s.dy))<10)return;
+   if(s.zone===footer&&s.dy<-Math.abs(s.dx)){
+    s.mode='menu';openModal('menu');modal.classList.add('drag-open');
+   s.height=panel.offsetHeight;
+   }else if(s.zone!==footer&&Math.abs(s.dx)>1.65*Math.abs(s.dy))s.mode='day';
+   else if(s.zone===nav&&Math.abs(s.dy)>1.4*Math.abs(s.dx))s.mode='week';
+   else {swipe=null;return}
+  }
+  if(e.cancelable)e.preventDefault();
+  if(s.mode==='menu'){
+   panel.style.setProperty('--pull',Math.max(0,Math.min(s.height,s.height+s.dy))+'px');
+   modal.style.opacity=String(Math.min(1,.25-s.dy/180));
+  }else if(!reducedMotion()){
+   nav.classList.add('tracking');
+   if(s.mode==='day'){
+    cards.style.translate=Math.max(-120,Math.min(120,s.dx*.75))+'px 0';
+    positionDay(state.day-1-Math.max(-1,Math.min(1,s.dx/120)));
+   }else nav.style.translate='0 '+Math.max(-12,Math.min(24,s.dy*.32))+'px';
+  }
+ }
+ function endSwipe(e){
+  const s=swipe;swipe=null;
+  if(!s?.mode)return;
+  const ok=e?.type==='touchend';
+  surfaceIgnoreUntil=performance.now()+350;
+  nav.classList.remove('tracking');
+  if(s.mode==='menu'){
+   const from=panel.style.getPropertyValue('--pull');
+   modal.classList.remove('drag-open');modal.style.removeProperty('opacity');panel.style.removeProperty('--pull');
+   panel.style.animation='none';
+   if(!ok||s.dy>-55){panel.style.removeProperty('animation');closeModal()}
+   else if(!reducedMotion())panel.animate([{transform:'translateY('+from+')'},{transform:'none'}],{duration:270,easing:'ease-out'}).onfinish=()=>panel.style.removeProperty('animation');
+   return;
+  }
+  const moving=s.mode==='day'?cards:nav,from=moving.style.translate;
+  moving.style.removeProperty('translate');
+  const before=state.week*7+state.day;
+  if(ok&&s.mode==='day'&&Math.abs(s.dx)>55&&Math.abs(s.dx)>1.5*Math.abs(s.dy))moveDay(s.dx<0?1:-1);
+  if(ok&&s.mode==='week'&&Math.abs(s.dy)>38&&(s.dy>0)!==expandedWeek)toggleGlassWeek();
+  if(before===state.week*7+state.day&&from&&!reducedMotion())moving.animate([{translate:from},{translate:'0px 0px'}],{duration:230,easing:'ease-out'});
+  positionDay(state.day-1);
+ }
+ for(const zone of [surface,footer]){
+  zone.addEventListener('touchstart',begin,{passive:true});
+  zone.addEventListener('touchmove',track,{passive:false});
+  zone.addEventListener('touchend',endSwipe,{passive:true});
+  zone.addEventListener('touchcancel',endSwipe,{passive:true});
+ }
+ footer.addEventListener('click',event=>{if(performance.now()<surfaceIgnoreUntil){event.preventDefault();event.stopImmediatePropagation()}},true);
  surface.addEventListener('click',event=>{if(performance.now()<surfaceIgnoreUntil){event.preventDefault();event.stopImmediatePropagation()}},true);
  $('dayNav').addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();moveDay(event.key==='ArrowRight'?1:-1);$('dayNav').querySelector('[aria-pressed="true"]')?.focus()});
 }
