@@ -189,35 +189,15 @@ function renderWeekOverview(counts=weekLessonCounts()){
  $('weekOverviewPanel').innerHTML=`<h3>${esc(t('weekLoad'))}</h3><div class="week-stat"><strong>${total}</strong><span>${esc(t('classesUnit'))}</span></div><div class="week-chart">${counts.map((n,i)=>`<button class="${state.day===i+1?'on':''}" data-action="day" data-value="${i+1}" aria-label="${esc(I18N[state.lang].longDays[i]+', '+t('dayClasses',{n}))}" aria-pressed="${state.day===i+1}"><span class="bar-count">${n}</span><span class="bar" style="--bar:${Math.max(4,Math.round(n/max*64))}px" aria-hidden="true"></span><small>${esc(I18N[state.lang].shortDays[i])}</small></button>`).join('')}</div><p class="week-caption">${esc(t('weekCaption'))}</p>`;
 }
 let renderedLanguage;
-const glassPhone=matchMedia('(max-width:760px)');
+const mobileScreen=matchMedia('(max-width:760px)');
 let expandedWeek=false;
-function positionDay(index){
- const nav=$('dayNav');
- nav.style.setProperty('--day-x',Math.max(0,Math.min(5,index))*100+'%');
- nav.style.setProperty('--glint',25+index*10+'%');
-}
-function syncGlassWeek(){
- const strip=document.querySelector('.utility-strip');
- if(strip&&!$('toolsToggle')){
-  const btn=document.createElement('button');
-  btn.id='toolsToggle';btn.type='button';strip.id='scheduleTools';
-  btn.setAttribute('aria-controls',strip.id);btn.setAttribute('aria-expanded','false');
-  btn.onclick=()=>{
-   const open=btn.getAttribute('aria-expanded')!=='true';
-   btn.setAttribute('aria-expanded',String(open));
-   strip.classList.toggle('tools-open',open);
-   if(open&&!reducedMotion())strip.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
-  };
-  strip.before(btn);
- }
- if($('toolsToggle'))$('toolsToggle').textContent=({ru:'Сервисы и обновления',en:'Tools and updates',es:'Servicios y novedades',fr:'Services et mises à jour',pt:'Serviços e novidades'})[state.lang]||t('menu');
+function syncWeekDetails(){
  const nav=$('dayNav'),week=$('footer').querySelector('[data-action="week"]');
- positionDay(state.day-1);
- nav.classList.toggle('expanded',expandedWeek&&glassPhone.matches);
+ nav.classList.toggle('expanded',expandedWeek&&mobileScreen.matches);
  if(!week)return;
- week.querySelector('span').textContent=glassPhone.matches?({ru:'Неделя',en:'Week',es:'Semana',fr:'Semaine',pt:'Semana'}[state.lang]||t('weekOverview')):t('weekOverview');
- week.setAttribute('aria-expanded',String(expandedWeek&&glassPhone.matches));
- if(!expandedWeek||!glassPhone.matches){
+ week.querySelector('span').textContent=mobileScreen.matches?({ru:'Неделя',en:'Week',es:'Semana',fr:'Semaine',pt:'Semana'}[state.lang]||t('weekOverview')):t('weekOverview');
+ week.setAttribute('aria-expanded',String(expandedWeek&&mobileScreen.matches));
+ if(!expandedWeek||!mobileScreen.matches){
   nav.querySelectorAll('.week-detail').forEach(detail=>{
    detail.parentElement.setAttribute('aria-label',detail.dataset.original);
    detail.remove();
@@ -234,15 +214,15 @@ function syncGlassWeek(){
   btn.setAttribute('aria-label',I18N[state.lang].longDays[i]+', '+t('dayClasses',{n:counts[i]})+', '+first);
  });
 }
-function toggleGlassWeek(){
+function toggleWeekDetails(){
  winter.sweep();
- expandedWeek=!expandedWeek;syncGlassWeek();
+ expandedWeek=!expandedWeek;syncWeekDetails();
  if(expandedWeek)$('dayNav').scrollIntoView({block:'nearest',behavior:reducedMotion()?'instant':'smooth'});
 }
-glassPhone.addEventListener('change',()=>{expandedWeek=false;syncGlassWeek()});
+mobileScreen.addEventListener('change',()=>{expandedWeek=false;syncWeekDetails()});
 function groupDrops(){
  const title=$('groupButton').querySelector('strong');
- if(!glassPhone.matches||!title||reducedMotion()||!title.animate)return;
+ if(!mobileScreen.matches||!title||reducedMotion()||!title.animate)return;
  const box=title.getBoundingClientRect(),nav=$('dayNav').getBoundingClientRect();
  if(box.top<0||nav.top>innerHeight)return;
  const letters=Array.from(title.textContent);
@@ -261,7 +241,7 @@ function groupDrops(){
  });
 }
 function revealGroup(){
- if(!glassPhone.matches||reducedMotion())return;
+ if(!mobileScreen.matches||reducedMotion())return;
  const title=$('groupButton').querySelector('strong');
  title?.animate?.([{opacity:0},{opacity:1}],{delay:400,duration:350,fill:'backwards'});
  for(const card of $('cards').querySelectorAll('.lesson-top')){
@@ -304,7 +284,7 @@ function render(animate=false){
  $('lessonSearch').placeholder=t('searchPlaceholder');$('lessonSearch').setAttribute('aria-label',t('searchPlaceholder'));
  $('footer').innerHTML=[['today','schedule','today'],['week','week','weekOverview'],['share','share','share'],['menu','menu','menu']].map(([action,icon,label])=>`<button class="${action==='today'&&state.week===realWeek&&state.day===Math.min(realDay,6)&&!state.query?'active':''}" data-action="${action}"><b>${uiIcon(icon)}</b><span>${esc(t(label))}</span></button>`).join('')+'<span class="credit">by csenchis</span>';
  $('prevWeek').disabled=state.week===1;$('nextWeek').disabled=state.week===MAX_WEEK;
- syncGlassWeek();
+ syncWeekDetails();
  $('prevWeek').setAttribute('aria-label',t('previousWeek'));$('nextWeek').setAttribute('aria-label',t('nextWeek'));$('weekLabel').setAttribute('aria-label',t('weekSelector'));
  $('dayNav').setAttribute('aria-label',t('weekNavigation'));$('clearSearchButton').setAttribute('aria-label',t('clearSearch'));$('closeModalButton').setAttribute('aria-label',t('closed'));
  refreshOfflineHint();renderStatus();renderWeekOverview(weekCounts);renderCards(animate);renderUtilities();$('subgroups').setAttribute('aria-label',t('filterLabel'));
@@ -721,7 +701,7 @@ document.addEventListener('click',async event=>{const target=event.target.closes
  case 'copyDiagnostic':await copyText([t('app'),DATA.labels[state.group],t('week',{n:state.week}),subgroupName(),APP_RELEASE].join(' · '));break;
  case 'prevWeek':setWeek(state.week-1);break;case 'nextWeek':setWeek(state.week+1);break;
  case 'day':setDay(value);break;case 'subgroup':setSubgroup(value);break;
- case 'week':if(glassPhone.matches&&target.closest('#footer'))toggleGlassWeek();else openModal('week');break;case 'selectWeek':setWeek(value);closeModal();break;case 'currentWeek':setWeek(currentWeek());closeModal();break;
+ case 'week':if(mobileScreen.matches&&target.closest('#footer'))toggleWeekDetails();else openModal('week');break;case 'selectWeek':setWeek(value);closeModal();break;case 'currentWeek':setWeek(currentWeek());closeModal();break;
  case 'today':goToday();break;
  case 'search':$('searchBox').hidden=!$('searchBox').hidden;if(!$('searchBox').hidden)$('lessonSearch').focus();break;
  case 'clearSearch':state.query='';$('lessonSearch').value='';renderCards(true);$('summaryTitle').textContent=localeDate(dateOf(state.week,state.day));renderFilterSummary();break;
@@ -795,7 +775,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-13.4';
+const APP_RELEASE='2026-12-13.5';
 const SITE_UPDATE_DATE='2026-12-06';
 const SITE_UPDATE_LABELS={"ru":"Дата обновления сайта","en":"Site update date","fr":"Date de mise à jour du site","es":"Fecha de actualización del sitio","pt":"Data de atualização do site"};
 const SCHEDULE_RELEASE=SITE_UPDATE_DATE;
@@ -820,7 +800,6 @@ function readyThemeMarkup(){return `<button class="ready-launch" data-action="re
 function toggleReadyThemes(){state.readyThemesOpen=!state.readyThemesOpen;const gallery=$('readyThemeGallery');gallery.hidden=!state.readyThemesOpen;document.querySelector('[data-action="readyThemes"]').setAttribute('aria-expanded',String(state.readyThemesOpen));if(state.readyThemesOpen)gallery.querySelector('button')?.focus({preventScroll:true})}
 function applyReadyTheme(id){
  const p=READY_THEMES.find(item=>item.id===id);if(!p)return;
- if(id==='liquid')state.appearance.glass=true;
  const colors=id==='graphite'?{background:APPEARANCE_DEFAULTS.background,iconColor:APPEARANCE_DEFAULTS.iconColor,calendarColor:APPEARANCE_DEFAULTS.calendarColor,indicatorColor:APPEARANCE_DEFAULTS.indicatorColor,mode:'system'}:{background:p.bg,iconColor:p.icon||p.a,calendarColor:p.a,indicatorColor:p.indicator,mode:'custom'};
  state.appearance=normalizeAppearance({...state.appearance,...colors,preset:id,paletteSaturation:100,indicatorSaturation:100});jsonSave('bash_appearance_v1',state.appearance);themeApply();
  const scroll=$('modalBody').scrollTop;renderAppearanceSettings();$('modalBody').scrollTop=scroll;document.querySelector(`[data-action="applyReadyTheme"][data-value="${id}"]`)?.focus({preventScroll:true});toast(readyText(4));
@@ -828,11 +807,9 @@ function applyReadyTheme(id){
 
 function applyAppearance(){
  const root=document.documentElement,p=state.appearance||APPEARANCE_DEFAULTS;
- root.toggleAttribute('data-liquid',p.preset==='liquid'&&p.glass);
- root.toggleAttribute('data-clear-glass',read('bgau_clear_glass')==='1');
  const {light,values}=schedulePalette(p);
  for(const [key,value] of Object.entries(values))root.style.setProperty(key,value);
- root.style.colorScheme=light?'light':'dark';root.dataset.density=p.density;root.dataset.colorMode=p.mode;root.dataset.motion=p.motion?'on':'off';root.toggleAttribute('data-motion-override',p.motion&&read('bgau_force_motion')==='1');root.dataset.glass=p.glass?'on':'off';root.dataset.shadows=p.shadows?'on':'off';
+ root.style.colorScheme=light?'light':'dark';root.dataset.density=p.density;root.dataset.colorMode=p.mode;root.dataset.motion=p.motion?'on':'off';root.toggleAttribute('data-motion-override',p.motion&&read('bgau_force_motion')==='1');root.dataset.glass='off';root.dataset.shadows=p.shadows?'on':'off';
  document.querySelector('meta[name="theme-color"]').content=values['--bg'];
  backgroundEffects.sync();
  winter.sync();
@@ -845,7 +822,7 @@ function updateAppearance(key,value){
 }
 function syncAppearanceControls(){
  const p=state.appearance;
- document.querySelectorAll('[data-action="applyReadyTheme"]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.value===p.preset&&(p.preset!=='liquid'||p.glass))));
+ document.querySelectorAll('[data-action="applyReadyTheme"]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.value===p.preset)));
  const undo=$('appearanceUndoButton');if(undo)undo.disabled=!state.appearanceAtOpen||Object.keys(APPEARANCE_DEFAULTS).every(key=>p[key]===state.appearanceAtOpen[key]);
  for(const [id,key] of [['paletteSaturationValue','paletteSaturation'],['fontSizeValue','fontSize'],['indicatorSaturationValue','indicatorSaturation'],['effectIntensityValue','effectIntensity'],['effectSpeedValue','effectSpeed']])if($(id))$(id).textContent=p[key]+'%';
  for(const id of ['effectIntensity','effectSpeed'])if($(id))$(id).disabled=p.backgroundEffect==='none';
@@ -883,7 +860,7 @@ const THEME_SWATCHES={
 function renderAppearanceSettings(){
  const p=state.appearance,colors={...p,background:appearanceBackground(p)};$('modalTitle').textContent=t('themeSettings');
  const scale=(key,id,label,min,max,step,lo,hi)=>`<div><label class="appearance-label" for="${id}">${esc(t(label))}<output id="${key==='fontSize'?'fontSizeValue':key==='indicatorSaturation'?'indicatorSaturationValue':key+'Value'}" for="${id}">${p[key]}%</output></label><input id="${id}" class="appearance-range" data-appearance="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${p[key]}"><div class="appearance-range-labels"><span>${lo}</span><span>${hi}</span></div></div>`;
- $('modalBody').innerHTML=`<div class="appearance-editor"><button class="liquid-select" data-action="applyReadyTheme" data-value="liquid" aria-pressed="${state.appearance.preset==='liquid'&&state.appearance.glass}">Liquid Glass</button>${privateLayoutOptions()}${readyThemeMarkup()}
+ $('modalBody').innerHTML=`<div class="appearance-editor">${privateLayoutOptions()}${readyThemeMarkup()}
  <div class="theme-demo" id="appearanceLivePreview" role="group" aria-label="${esc(t('effectPreview'))}"><canvas id="effectPreview" aria-hidden="true"></canvas><div class="theme-demo-top"><span>${esc(t('effectPreview'))}</span><span id="effectPreviewCaption"></span></div><div class="theme-demo-calendar" aria-hidden="true">${I18N[state.lang].shortDays.slice(0,3).map((day,i)=>`<span class="${i===1?'on':''}">${esc(day)}</span>`).join('')}</div><div class="theme-sample"><span class="theme-sample-time">10:20<small>11:55</small></span><span class="theme-sample-copy"><small class="theme-sample-now">${esc(t('previewLive'))}</small><strong>${esc(t('previewSubject'))}</strong><small>${uiIcon('pin')}${esc(room('106/6'))}</small></span>${uiIcon('chevronRight')}</div><button class="theme-preview-pause" id="themePreviewPause" data-action="toggleBackgroundMotion" hidden></button></div>
  <div class="theme-tabbar" role="tablist" aria-label="${esc(t('themeSettings'))}">${[['view','appearanceView'],['colors','appearancePalette'],['effects','appearanceDecor']].map(([key,label])=>`<button class="theme-tab" id="appearanceTab-${key}" data-action="appearanceTab" data-value="${key}" role="tab" aria-controls="appearancePane-${key}" aria-selected="false" tabindex="-1">${esc(t(label))}</button>`).join('')}</div>
  <section class="theme-pane" id="appearancePane-view" role="tabpanel" aria-labelledby="appearanceTab-view">
@@ -891,7 +868,7 @@ function renderAppearanceSettings(){
  <div class="theme-control"><button class="pill" data-action="forceMotion" aria-pressed="${read('bgau_force_motion')==='1'}">${state.lang==='ru'?'Анимации даже при системном уменьшении движения':'Play animations even with system reduced motion'}</button></div>
  <div class="theme-control"><h3 class="theme-control-title">${esc(t('cardDensity'))}</h3><div class="density-options">${[['comfortable','densityComfort'],['compact','densityCompact']].map(([value,label])=>`<button data-action="density" data-value="${value}" aria-pressed="${p.density===value}">${esc(t(label))}</button>`).join('')}</div></div>
  <div class="theme-control">${scale('fontSize','appearanceFont','textSize',100,130,5,'100%','130%')}</div>
- <div class="theme-control">${[['motion','motionLabel','motionDescription'],['glass','glassLabel','glassDescription'],['shadows','shadowsLabel','shadowsDescription']].map(([key,label,description])=>`<label class="appearance-toggle"><span><b>${esc(t(label))}</b><small>${esc(t(description))}</small></span><input type="checkbox" data-appearance="${key}" ${p[key]?'checked':''}></label>`).join('')}</div>
+ <div class="theme-control">${[['motion','motionLabel','motionDescription'],['shadows','shadowsLabel','shadowsDescription']].map(([key,label,description])=>`<label class="appearance-toggle"><span><b>${esc(t(label))}</b><small>${esc(t(description))}</small></span><input type="checkbox" data-appearance="${key}" ${p[key]?'checked':''}></label>`).join('')}</div>
  </section>
  <section class="theme-pane" id="appearancePane-colors" role="tabpanel" aria-labelledby="appearanceTab-colors" hidden><div class="theme-control">${scale('paletteSaturation','appearancePaletteSaturation','paletteSaturation',0,150,10,'0%','150%')}<p class="appearance-note">${esc(t('paletteSaturationHint'))}</p></div><p class="appearance-note">${esc(t('paletteHint'))}</p>
  ${[['background','appearanceBackground','backgroundValue','backgroundColor'],['iconColor','appearanceIcons','iconColorValue','iconsColor'],['calendarColor','appearanceCalendar','calendarColorValue','calendarColor'],['indicatorColor','appearanceIndicatorColor','indicatorColorValue','indicatorColor']].map(([key,id,out,label])=>`<div class="theme-color-card"><div class="theme-color-top"><div><label for="${id}">${esc(t(label))}</label><input id="${out}" class="theme-hex" data-appearance-hex="${key}" value="${colors[key].toUpperCase()}" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="${esc(t(label))} HEX"></div><input class="theme-color-picker" id="${id}" data-appearance="${key}" type="color" value="${colors[key]}"></div><div class="theme-swatches" role="group" aria-label="${esc(t(label))}">${THEME_SWATCHES[key].map(value=>`<button class="theme-swatch" style="--swatch:${value};--swatch-ink:${colorContrast('#000000',value)>colorContrast('#ffffff',value)?'#000000':'#ffffff'}" data-action="appearanceColor" data-key="${key}" data-value="${value}" aria-pressed="${colors[key]===value}" aria-label="${esc(t(label))} ${value.toUpperCase()}"></button>`).join('')}</div></div>`).join('')}
@@ -1358,17 +1335,7 @@ const winter=(()=>{
   b.textContent='❄  '+({ru:'Зимнее оформление',fr:'Ambiance hivernale',pt:'Tema de inverno',es:'Tema de invierno'}[state.lang]||'Winter theme');
   b.setAttribute('aria-pressed',String(enabled()));
   b.onclick=()=>{save(key,enabled()?'0':'1');sync()};
-  const glass=document.createElement('button');
-  glass.id='glassOverride';glass.type='button';
-  glass.textContent=({ru:'Прозрачное стекло',fr:'Verre transparent',pt:'Vidro transparente',es:'Vidrio transparente'})[state.lang]||'Clear glass';
-  glass.setAttribute('aria-pressed',String(read('bgau_clear_glass')==='1'));
-  glass.onclick=()=>{
-   const on=read('bgau_clear_glass')!=='1';
-   save('bgau_clear_glass',on?'1':'0');
-   glass.setAttribute('aria-pressed',String(on));
-   document.documentElement.toggleAttribute('data-clear-glass',on);
-  };
-  document.querySelector('.liquid-select')?.after(glass,b);
+  document.querySelector('.appearance-editor')?.prepend(b);
  }
  let resizeTimer;
  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sync,180)});
@@ -1617,7 +1584,7 @@ function initializeGestures(){
  const nav=$('dayNav'),cards=$('cards'),footer=$('footer');
  function begin(e){
   if(e.touches.length!==1){endSwipe(null);return}
-  if(!glassPhone.matches||e.target.closest('input,textarea,select,.subgroup-tools'))return;
+  if(!mobileScreen.matches||e.target.closest('input,textarea,select,.subgroup-tools'))return;
   const zone=e.target.closest('#footer,.agenda,#dayNav');
   if(!zone)return;
   const p=e.touches[0];
@@ -1644,7 +1611,6 @@ function initializeGestures(){
    nav.classList.add('tracking');
    if(s.mode==='day'){
     cards.style.translate=Math.max(-120,Math.min(120,s.dx*.75))+'px 0';
-    positionDay(state.day-1-Math.max(-1,Math.min(1,s.dx/120)));
    }else nav.style.translate='0 '+Math.max(-12,Math.min(24,s.dy*.32))+'px';
   }
  }
@@ -1666,9 +1632,8 @@ function initializeGestures(){
   moving.style.removeProperty('translate');
   const before=state.week*7+state.day;
   if(ok&&s.mode==='day'&&Math.abs(s.dx)>55&&Math.abs(s.dx)>1.5*Math.abs(s.dy))moveDay(s.dx<0?1:-1);
-  if(ok&&s.mode==='week'&&Math.abs(s.dy)>38&&(s.dy>0)!==expandedWeek)toggleGlassWeek();
+  if(ok&&s.mode==='week'&&Math.abs(s.dy)>38&&(s.dy>0)!==expandedWeek)toggleWeekDetails();
   if(before===state.week*7+state.day&&from&&!reducedMotion())moving.animate([{translate:from},{translate:'0px 0px'}],{duration:230,easing:'ease-out'});
-  positionDay(state.day-1);
  }
  for(const zone of [surface,footer]){
   zone.addEventListener('touchstart',begin,{passive:true});
