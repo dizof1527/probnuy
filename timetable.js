@@ -273,7 +273,7 @@ function render(animate=false){
  $('curatorHome').hidden=!window.bgauCuratorGroup||!!window.bgauStudentPreview;
  if(!$('curatorHome').hidden)$('curatorHome').textContent='Моя группа · '+DATA.labels[window.bgauCuratorGroup];
  $('sandboxAdd').hidden=$('sandboxReminder').hidden=state.group!==window.bgauSandbox;
- $('coffeePreview').hidden=!window.bgauCoffeePreview || !!window.bgauStudentPreview;
+ $('coffeePreview').hidden=true;
  $('scheduleSpecialActions').hidden=$('curatorHome').hidden&&$('sandboxAdd').hidden&&$('coffeePreview').hidden;
  document.body.classList.toggle('student-preview',!!window.bgauStudentPreview);
  document.body.classList.toggle('personal-view',inPersonalGroup());
@@ -348,6 +348,11 @@ function openModal(kind){
  if(wasHidden)returnFocus=document.activeElement;
  if(['themes','accessibility'].includes(kind)&&!['themes','accessibility'].includes(state.modal))state.appearanceAtOpen={...state.appearance};
  state.modal=kind;$('modal').hidden=false;$('modal').classList.remove('is-closing');renderModal();$('modalBody').scrollTop=0;syncOverlays();
+ if(kind==='menu'&&window.bgauCoffeePreview&&!window.bgauStudentPreview){
+  const coffee=$('coffeePreview').cloneNode(true);
+  coffee.removeAttribute('id');coffee.hidden=false;coffee.className='menu-item';
+  $('modalBody').append(coffee);
+ }
  if(!wasHidden && !reducedMotion() && $('modalBody').animate){
   const body=$('modalBody');
   body.getAnimations().filter(animation=>animation.id==='panel-content').forEach(animation=>animation.cancel());
@@ -790,7 +795,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-13.2';
+const APP_RELEASE='2026-12-13.3';
 const SITE_UPDATE_DATE='2026-12-06';
 const SITE_UPDATE_LABELS={"ru":"Дата обновления сайта","en":"Site update date","fr":"Date de mise à jour du site","es":"Fecha de actualización del sitio","pt":"Data de atualização do site"};
 const SCHEDULE_RELEASE=SITE_UPDATE_DATE;
@@ -1194,18 +1199,15 @@ const winter=(()=>{
   ctx.save();
   for(const e of edges){
    if(!e.cap)continue;
-   ctx.save();ctx.translate(e.x,e.y);ctx.scale(1,depth);
-   const length=e.end-e.x;
-   const shade=ctx.createLinearGradient(0,-6,0,3);
-   shade.addColorStop(0,'#ffffff');shade.addColorStop(.64,'#eaf6ff');shade.addColorStop(1,'#93bedd');
-   ctx.fillStyle=shade;ctx.beginPath();ctx.moveTo(0,1);
-   const n=Math.max(2,Math.round(length/19)),unit=length/n;
-   for(let i=0;i<n;i++){
-    const peak=(e.small?2:3)+(1+Math.sin(i*37+e.x))*(e.small?1:1.9);
-    ctx.quadraticCurveTo(unit*(i+.48),-peak*1.5,unit*(i+1),i===n-1?1:-1);
-   }
-   for(let i=n;i>0;i--)ctx.quadraticCurveTo(unit*(i-.5),i%4===0?6:2,unit*(i-1),1);
-   ctx.fill();ctx.restore();
+   const span=e.end-e.x,seed=.5+.5*Math.sin(e.x*3.1+span);
+   const length=Math.min(96,span*(e.small?.56:.19+seed*.16));
+   ctx.save();ctx.translate(e.x+(span-length)*seed*.75,e.y);ctx.scale(length,depth*(e.small?1.4:2.9));
+   const shade=ctx.createLinearGradient(0,-1,0,.4);
+   shade.addColorStop(0,'#ffffffdd');shade.addColorStop(1,'#c4e6fb77');
+   ctx.fillStyle=shade;ctx.beginPath();ctx.moveTo(0,0);
+   ctx.bezierCurveTo(.12,-.1,.19,-1.3,.35,-.84);
+   ctx.bezierCurveTo(.5,-1.28,.6,-.15,1,0);
+   ctx.quadraticCurveTo(.37,.45,0,0);ctx.fill();ctx.restore();
   }
   ctx.restore();
  }
@@ -1292,7 +1294,7 @@ const winter=(()=>{
    if(b.width<14||b.top<4||b.top>=h||b.right<0||b.left>w)continue;
    if(dock.height&&b.top>=dock.top-8&&!el.closest('#footer'))continue;
    const small=b.width<64,pad=small?b.width*.21:Math.min(24,b.width*.16);
-   edges.push({x:b.left+pad,end:b.right-pad,y:b.top+(small?2:0),small,cap:true});
+   edges.push({x:b.left+pad,end:b.right-pad,y:b.top+(small?2:0),small,cap:el.matches('.card,.icon,.group-monogram,#dayNav,.current-panel')});
   }
  }
  function draw(now){

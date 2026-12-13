@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#171a1f">
-<meta name="app-version" content="2026-12-13.2">
+<meta name="app-version" content="2026-12-13.3">
 <script>
 // Check for repairs even when the authentication scripts fail to start.
 if (location.protocol==='https:' && 'serviceWorker' in navigator)
@@ -21,9 +21,9 @@ if (location.protocol==='https:' && 'serviceWorker' in navigator)
 <link rel="manifest" href="./manifest.webmanifest">
 <title>Расписание БашГАУ</title>
 <script defer data-online-feature src="./vendor/supabase-2.119.2.js"></script>
-<script defer data-online-feature src="./supabase-client.js?v=2026-12-13.2"></script>
-<link rel="preload" as="script" data-online-feature href="./timetable.js?v=2026-12-13.2">
-<script defer data-online-feature src="./timetable-gate.js?v=2026-12-13.2"></script>
+<script defer data-online-feature src="./supabase-client.js?v=2026-12-13.3"></script>
+<link rel="preload" as="script" data-online-feature href="./timetable.js?v=2026-12-13.3">
+<script defer data-online-feature src="./timetable-gate.js?v=2026-12-13.3"></script>
 <style>
 :root{--ease:cubic-bezier(.22,1,.36,1);--sidebar:228px}
 *{box-sizing:border-box}html{background:var(--bg);color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 var(--f);min-height:100dvh;transition:background-color .35s,color .35s}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button{transition:background-color .25s,border-color .25s,color .25s,transform .35s var(--ease)}button:active{transform:scale(.975)}button:disabled{opacity:.3;cursor:default;transform:none}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--a);outline-offset:4px}button[aria-pressed=true]{font-weight:700}[hidden]{display:none!important}svg{flex:none}::selection{background:var(--a);color:var(--ao)}
@@ -1193,7 +1193,7 @@ html[data-motion=off] .private-wallpaper img:first-child{opacity:1}
   }
 }
 </style>
-<script src="./schedule-palette.js?v=2026-12-13.2"></script>
+<script src="./schedule-palette.js?v=2026-12-13.3"></script>
 <style>
 @media(max-width:760px){
  body{--frost:color-mix(in srgb,var(--s) 82%,transparent);--rim:color-mix(in srgb,var(--t) 16%,transparent)}
@@ -1353,7 +1353,7 @@ html[data-liquid] body::before{
  background:
  radial-gradient(ellipse 75% 45% at 108% 22%,#8676ef99,transparent 76%),
  radial-gradient(ellipse 70% 56% at 4% 84%,#094657,transparent 62%),
- linear-gradient(143deg,#101d39 5%,#234579 26%,#4973b5 32%,#8bcdec 33%,#405fa1 34%,#272b67 39%,#151f45 47%,#175078 57%,#3fb3b9 61%,#76dfde 62%,#215389 64%,#192e60 69%,#0a142a 91%);
+ linear-gradient(155deg,#182c47,#091524 75%);
  background-size:cover;pointer-events:none}
 html[data-liquid] body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(180deg,#07122840,#09173066 55%,#05102026)}
 html[data-liquid] :is(#dayNav,#footer,#modal .panel,#cards .card,.weekbar,.subgroups,.current-panel,#weekOverviewPanel,.sidebar,.notes-cta,.header-actions .icon,.group-monogram,.remember-filter,.utility-strip button){
@@ -1395,6 +1395,40 @@ html[data-liquid][data-clear-glass] :is(#dayNav,#footer,.current-panel,#weekOver
  text-shadow:0 1px 5px #06183888}
 html[data-liquid][data-clear-glass] #footer{background-color:#0a1c3e80}
 html[data-liquid][data-clear-glass] #cards .card{background-color:#0c1a3966}
+</style>
+<style>
+html[data-liquid] body::before{background:radial-gradient(ellipse at 85% 4%,#354e77,transparent 58%),radial-gradient(ellipse at 14% 84%,#16384b,transparent 53%),#0c1828}
+html[data-liquid] body::after{background:none}
+html[data-liquid] :is(#dayNav,#footer,#modal .panel,#cards .card,.weekbar,.subgroups,.current-panel,#weekOverviewPanel,.sidebar,.notes-cta,.header-actions .icon,.group-monogram,.remember-filter,.utility-strip button){
+ border-color:#cde6ff28;border-top-color:#e4f2ff40;box-shadow:inset 0 1px #ffffff06,0 6px 20px #0001;
+ background:linear-gradient(115deg,#c1dfff0c,transparent 80%),#a3cfff09;text-shadow:none}
+html[data-liquid] #footer,html[data-liquid] #modal .panel{background-color:#102035de}
+html[data-liquid] :is(#appTitle,.header,.summary,.group-switch,#summaryTitle,#daySummary,.daily-traffic,.eyebrow){text-shadow:none;filter:none}
+html[data-liquid] #appTitle{color:#f4f8ff;background:none;-webkit-text-fill-color:currentColor}
+html[data-liquid] #dayNav::before{background:linear-gradient(155deg,#d9efff,#acd6f5);box-shadow:inset 0 1px #fff9,0 4px 12px #04122420}
+html[data-liquid] .sidebar{background:#09152652;border-width:0 1px 0 0;scrollbar-width:thin;scrollbar-color:#ffffff20 transparent}
+html[data-liquid] #cards .card{background-color:#14263b91}
+html[data-liquid] #status{background:none}
+html[data-liquid] #status::before,html[data-liquid] .current-panel::after{display:none}
+@media(min-width:761px){
+ html[data-liquid] .workspace{padding-top:26px}
+ html[data-liquid] .header{margin-bottom:14px}
+ html[data-liquid] .header h1{font-size:32px}
+ html[data-liquid] .daily-traffic{margin:0 0 12px;gap:14px;font-size:13px}
+ html[data-liquid] #scheduleTools{margin:0 0 23px;align-items:center}
+ html[data-liquid] #scheduleTools button{border-radius:14px}
+ html[data-liquid] .dashboard{row-gap:0;grid-template-rows:auto 1fr}
+ html[data-liquid] .toolbar-top{margin-bottom:16px}
+ html[data-liquid] .agenda{padding-top:22px}
+ html[data-liquid] .agenda-heading{margin-bottom:8px}
+ html[data-liquid] .summary{display:flex;align-items:baseline;gap:5px 12px;flex-wrap:wrap}
+ html[data-liquid] #daySummary{margin:0;flex-basis:100%}
+ html[data-liquid] #filterSummary{margin:10px 0 16px}
+ html[data-liquid] #dayNav button{min-height:77px;padding-block:9px}
+ html[data-liquid] .sidebar{padding-block:26px;gap:20px}
+ html[data-liquid] .nav-item{min-height:44px}
+ html[data-liquid] .insights{gap:16px}
+}
 </style>
 </head>
 <body>
