@@ -795,7 +795,7 @@ for(const [lang,[tomorrowNew,enableEveningReminder,openTomorrowClasses]] of Obje
  Object.assign(I18N[lang],{tomorrowNew,enableEveningReminder,openTomorrowClasses});
 }
 const androidAppLabels={"ru":["Приложение для Android","Отдельное приложение · Android 8.0 и новее"],"en":["Android app","Standalone app · Android 8.0 and later"],"es":["Aplicación para Android","Aplicación independiente · Android 8.0 o posterior"],"fr":["Application Android","Application autonome · Android 8.0 ou ultérieur"],"pt":["Aplicação Android","Aplicação independente · Android 8.0 ou posterior"]};
-const APP_RELEASE='2026-12-13.3';
+const APP_RELEASE='2026-12-13.4';
 const SITE_UPDATE_DATE='2026-12-06';
 const SITE_UPDATE_LABELS={"ru":"Дата обновления сайта","en":"Site update date","fr":"Date de mise à jour du site","es":"Fecha de actualización del sitio","pt":"Data de atualização do site"};
 const SCHEDULE_RELEASE=SITE_UPDATE_DATE;
@@ -1185,23 +1185,24 @@ const winter=(()=>{
  const enabled=()=>read(key,'auto')==='auto'?season():read(key)==='1';
  let flakes=[],edges=[],w=0,h=0,frame=0,last=0,measureAt=0,light=false;
  // A single, non-interactive canvas handles both settled snow and the idle scene.
- let idleAt=performance.now(),sceneStart=0,settledAt=-10000,previousScroll=scrollY;
+ let idleAt=performance.now(),sceneStart=0,capStart=-10000,previousScroll=scrollY;
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
  function interrupt(){
   idleAt=performance.now();
-  if(sceneStart){sceneStart=0;layer.style.zIndex='8';settledAt=idleAt;ctx.clearRect(0,0,w,h)}
+  if(sceneStart){sceneStart=0;layer.style.zIndex='8';ctx.clearRect(0,0,w,h)}
  }
  for(const type of ['pointerdown','pointermove','touchstart','keydown','wheel','focusin'])
   document.addEventListener(type,interrupt,{passive:true,capture:true});
  function caps(now){
-  const depth=smooth((now-settledAt)/4200);
+  if(capStart===null)return;
+  const depth=smooth((now-capStart)/4200);
   if(!depth)return;
   ctx.save();
   for(const e of edges){
    if(!e.cap)continue;
    const span=e.end-e.x,seed=.5+.5*Math.sin(e.x*3.1+span);
    const length=Math.min(96,span*(e.small?.56:.19+seed*.16));
-   ctx.save();ctx.translate(e.x+(span-length)*seed*.75,e.y);ctx.scale(length,depth*(e.small?1.4:2.9));
+   ctx.save();ctx.translate(e.x+(span-length)*(e.small?.5:seed*.75),e.y);ctx.scale(length,depth*(e.small?1.4:2.9));
    const shade=ctx.createLinearGradient(0,-1,0,.4);
    shade.addColorStop(0,'#ffffffdd');shade.addColorStop(1,'#c4e6fb77');
    ctx.fillStyle=shade;ctx.beginPath();ctx.moveTo(0,0);
@@ -1228,7 +1229,7 @@ const winter=(()=>{
    sceneStart=now;layer.style.zIndex='2147483646';
   }
   const t=(now-sceneStart)/1000;
-  if(t>4.4){interrupt();return}
+  if(t>4.4){interrupt();capStart=now;return}
   const k=Math.min(1.25,w/340,h/480),cx=w-108*k,cy=h-130*k;
   const windup=smooth((t-.85)/.55),throwing=smooth((t-1.4)/.27);
   const ax=42+windup*20-throwing*84,ay=-57-windup*40+throwing*29;
@@ -1279,7 +1280,9 @@ const winter=(()=>{
  function sweep(dir=1){
   if(layer.hidden)return;
   interrupt();
-  if(last)settledAt=performance.now();
+  // Only fresh flakes can settle after a sweep. Remeasuring must not restore the preset layer.
+  if(capStart!==null)ctx.clearRect(0,0,w,h);
+  capStart=null;
   edges=[];measureAt=performance.now()+360;
   for(const f of flakes)if(f.rest||!f.wind){
    f.wind=dir*(f.rest?170+Math.random()*130:30+Math.random()*45);
@@ -1293,8 +1296,8 @@ const winter=(()=>{
    const b=el.getBoundingClientRect();
    if(b.width<14||b.top<4||b.top>=h||b.right<0||b.left>w)continue;
    if(dock.height&&b.top>=dock.top-8&&!el.closest('#footer'))continue;
-   const small=b.width<64,pad=small?b.width*.21:Math.min(24,b.width*.16);
-   edges.push({x:b.left+pad,end:b.right-pad,y:b.top+(small?2:0),small,cap:el.matches('.card,.icon,.group-monogram,#dayNav,.current-panel')});
+   const small=b.width<64,pad=small?b.width*.31:Math.min(24,b.width*.16);
+   edges.push({x:b.left+pad,end:b.right-pad,y:b.top+(small?.5:0),small,cap:el.matches('.card,.icon,.group-monogram,#dayNav,.current-panel')});
   }
  }
  function draw(now){
@@ -1347,7 +1350,7 @@ const winter=(()=>{
    flakes=Array.from({length:Math.min(96,Math.ceil(w*h/10200))},()=>reset({},true));
   }
   measureAt=performance.now()+250;
-  if(!frame){settledAt=-10000;measure()}
+  if(!frame)measure();
   if(!frame)frame=requestAnimationFrame(draw);
  }
  function control(){
@@ -1369,7 +1372,7 @@ const winter=(()=>{
  }
  let resizeTimer;
  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(sync,180)});
- window.addEventListener('scroll',()=>{sweep(scrollY>=previousScroll?1:-1);previousScroll=scrollY},{passive:true});
+ window.addEventListener('scroll',()=>{sweep(scrollY>=previousScroll?1:-1);previousScroll=scrollY},{passive:true,capture:true});
  window.addEventListener('blur',interrupt);
  const layoutObserver=new ResizeObserver(()=>{measureAt=performance.now()+220});
  document.addEventListener('animationend',e=>{if(e.target.closest?.('#cards,#dayNav,.header,.schedule-toolbar'))measureAt=performance.now()+20});
@@ -1377,7 +1380,7 @@ const winter=(()=>{
  for(const el of [$('dayNav'),$('appShell'),$('cards'),$('footer')])layoutObserver.observe(el);
  document.addEventListener('visibilitychange',sync);motion.addEventListener('change',sync);
  new MutationObserver(sync).observe($('appShell'),{attributes:true,attributeFilter:['hidden']});
- new MutationObserver(()=>sweep()).observe($('cards'),{childList:true});
+ new MutationObserver(()=>{if(last)sweep()}).observe($('cards'),{childList:true});
  return {sync,sweep,control};
 })();
 
